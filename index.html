@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>벤치에서 파이널 MVP까지 | HOOP LIFE SIM</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Inter:wght@400;600;700;800;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      background-image:
+        radial-gradient(circle at 100% 0%, rgba(234, 88, 12, 0.06), transparent 45%),
+        radial-gradient(circle at 0% 100%, rgba(30, 58, 138, 0.05), transparent 45%);
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Black Han Sans', 'Noto Sans KR', sans-serif;
+      letter-spacing: 0.01em;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 스포츠 매거진 화이트 카드 */
+    .mag-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.06);
+    }
+
+    /* 메인 액션 버튼 */
+    .btn-primary {
+      background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 16px -4px rgba(234, 88, 12, 0.45);
+      transition: all 0.18s ease;
+    }
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px -4px rgba(234, 88, 12, 0.55);
+      filter: brightness(1.04);
+    }
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-navy {
+      background: #1e3a8a;
+      color: #ffffff;
+      transition: all 0.18s ease;
+    }
+    .btn-navy:hover:not(:disabled) {
+      background: #172554;
+    }
+
+    /* 선택지 카드 호버 */
+    .choice-card {
+      transition: all 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .choice-card:hover {
+      border-color: #ea580c;
+      background-color: #fff7ed;
+      transform: translateX(3px);
+    }
+
+    /* 포텐 폭발 배지 애니메이션 */
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      70% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-in {
+      animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 상단 네비게이션 바 (라이트 테마) -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <!-- 로고 -->
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="goHomeView()">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-orange-700 flex items-center justify-center shadow-md shadow-orange-500/20 text-white">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
+            <path d="M2 12h20"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-display text-lg sm:text-xl text-slate-900 leading-none">
+            벤치에서 <span class="text-orange-600">파이널 MVP</span>까지
+          </h1>
+          <p class="text-[10px] font-bold text-slate-400 tracking-wider uppercase mt-0.5">BASKETBALL CAREER SIMULATION</p>
+        </div>
+      </div>
+
+      <!-- 우측 계정 및 기록실 컨트롤 -->
+      <div class="flex items-center gap-2">
+        <button onclick="openHallOfFameModal()" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-extrabold transition flex items-center gap-1">
+          <span>🏆</span>
+          <span class="hidden sm:inline">커리어 기록실</span>
+          <span class="sm:hidden">기록실</span>
+        </button>
+
+        <!-- 비로그인 상태 버튼 -->
+        <div id="auth-logged-out" class="flex items-center gap-1.5">
+          <button onclick="openAuthModal('login')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+            로그인
+          </button>
+          <button onclick="openAuthModal('signup')" class="px-3 py-1.5 rounded-xl btn-navy text-xs font-bold transition">
+            회원가입
+          </button>
+        </div>
+
+        <!-- 로그인 상태 뱃지 -->
+        <div id="auth-logged-in" class="hidden flex items-center gap-2">
+          <div class="px-3 py-1.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 text-xs font-extrabold flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span id="header-user-name">플레이어</span>
+          </div>
+          <button onclick="logoutUser()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-500 hover:text-red-600 text-xs font-bold transition">
+            로그아웃
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 토스트 알림 (alert 대체) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- 메인 콘텐츠 영역 -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+
+    <!-- 1. 선수 생성 화면 (심플 & 직관적) -->
+    <section id="setup-screen" class="max-w-2xl mx-auto">
+      <div class="mag-card rounded-3xl p-6 sm:p-8">
+        <div class="text-center mb-6">
+          <span class="inline-block px-3 py-1 rounded-full bg-orange-100 text-orange-700 text-xs font-extrabold tracking-wide mb-2">
+            NEW PLAYER DRAFT
+          </span>
+          <h2 class="font-display text-2xl sm:text-3xl text-slate-900">당신의 농구 인생을 시작하세요</h2>
+          <p class="text-sm text-slate-500 mt-1">고교 벤치 유망주로 출발해 1년 단위로 성장하며 전설에 도전합니다.</p>
+        </div>
+
+        <!-- 로그인 안내 배너 -->
+        <div id="setup-login-tip" class="mb-6 p-3.5 rounded-2xl bg-blue-50/80 border border-blue-200 flex items-center justify-between gap-3">
+          <div class="text-xs text-blue-900 leading-relaxed">
+            <strong class="font-extrabold">💡 로그인하고 전설을 남기세요!</strong><br/>
+            계정에 로그인하면 은퇴한 선수들의 통산 성적과 트로피가 <strong>커리어 기록실</strong>에 영구 저장됩니다.
+          </div>
+          <button onclick="openAuthModal('login')" class="px-3.5 py-2 rounded-xl btn-navy text-xs font-bold whitespace-nowrap shrink-0">
+            로그인하기
+          </button>
+        </div>
+
+        <div class="space-y-5">
+          <!-- 선수 이름 -->
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-2">선수 이름</label>
+            <div class="flex gap-2">
+              <input id="input-name" type="text" maxlength="12" value="강태풍" placeholder="선수 이름을 입력하세요"
+                class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-slate-900 font-bold focus:outline-none focus:border-orange-500 focus:bg-white transition" />
+              <button type="button" onclick="randomizeName()" class="px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-extrabold text-slate-700 whitespace-nowrap">
+                🎲 랜덤 이름
+              </button>
+            </div>
+          </div>
+
+          <!-- 포지션 선택 -->
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-2">포지션 (Position)</label>
+            <div id="position-grid" class="grid grid-cols-5 gap-2">
+              <!-- JS 렌더링 -->
+            </div>
+            <p id="position-desc" class="text-xs text-slate-600 mt-2 bg-slate-100 rounded-xl px-3.5 py-2 font-medium"></p>
+          </div>
+
+          <!-- 플레이스타일 선택 -->
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-2">플레이스타일 (Playstyle)</label>
+            <div id="style-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <!-- JS 렌더링 -->
+            </div>
+          </div>
+
+          <!-- 시작 버튼 -->
+          <div class="pt-3 flex flex-col sm:flex-row gap-2.5">
+            <button onclick="startNewCareer()" class="btn-primary flex-1 py-4 rounded-2xl font-extrabold text-base tracking-wide">
+              🏀 고교 1학년(17세)으로 커리어 시작하기
+            </button>
+            <button id="btn-resume-active" onclick="resumeActiveGame()" class="hidden px-5 py-4 rounded-2xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm">
+              ▶ 진행 중인 시즌 이어하기
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 메인 커리어 플레이 화면 (1년 단위 진행) -->
+    <section id="game-screen" class="hidden space-y-5">
+
+      <!-- 상단 선수 프로필 & OVR 전광판 카드 -->
+      <div class="mag-card rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <!-- 선수 기본 정보 -->
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="ui-pos-badge" class="px-2.5 py-0.5 rounded-lg bg-orange-600 text-white text-xs font-black">PG</span>
+              <span id="ui-stage-badge" class="px-2.5 py-0.5 rounded-lg bg-blue-100 text-blue-900 text-xs font-extrabold">고교 리그 (Tier 1)</span>
+              <span id="ui-age-text" class="text-xs font-bold text-slate-500 tabular-nums">만 17세 · 1년차</span>
+            </div>
+            <div class="flex items-baseline gap-2.5 mt-1.5">
+              <h2 id="ui-player-name" class="text-2xl sm:text-3xl font-black text-slate-900">강태풍</h2>
+              <span id="ui-style-label" class="text-xs font-bold text-slate-500">플레이메이커</span>
+            </div>
+            <p id="ui-team-text" class="text-sm font-bold text-orange-600 mt-1">한국고등학교 농구부 (벤치 멤버)</p>
+          </div>
+
+          <!-- 핵심 OVR & 무대 성장 보너스 카드 -->
+          <div class="flex items-center gap-3 self-start md:self-center">
+            <div class="px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-right">
+              <div class="text-[11px] font-bold text-slate-400">소속 무대 성장 보너스</div>
+              <div id="ui-tier-bonus" class="text-sm font-black text-blue-900 mt-0.5">기본 (x1.0)</div>
+              <div id="ui-role-text" class="text-[11px] font-semibold text-slate-500">팀 내 입지: 벤치</div>
+            </div>
+
+            <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 text-white flex flex-col items-center justify-center shadow-lg">
+              <span class="text-[10px] font-extrabold text-orange-400 tracking-widest">OVR</span>
+              <span id="ui-ovr" class="text-3xl font-black tabular-nums leading-none mt-0.5">56</span>
+              <span id="ui-ovr-diff" class="text-[10px] font-extrabold text-emerald-400 mt-1 hidden">+0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 통산 핵심 누적 지표 바 -->
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5 mt-5 pt-5 border-t border-slate-100 text-center tabular-nums">
+          <div class="bg-slate-50 rounded-xl p-2.5">
+            <div class="text-[11px] font-bold text-slate-400">프로 통산 PPG</div>
+            <div id="ui-avg-ppg" class="text-base font-black text-slate-900 mt-0.5">-</div>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-2.5">
+            <div class="text-[11px] font-bold text-slate-400">프로 통산 RPG</div>
+            <div id="ui-avg-rpg" class="text-base font-black text-slate-900 mt-0.5">-</div>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-2.5">
+            <div class="text-[11px] font-bold text-slate-400">프로 통산 APG</div>
+            <div id="ui-avg-apg" class="text-base font-black text-slate-900 mt-0.5">-</div>
+          </div>
+          <div class="bg-amber-50/70 rounded-xl p-2.5 border border-amber-100">
+            <div class="text-[11px] font-bold text-amber-700">💍 우승 반지</div>
+            <div id="ui-rings" class="text-base font-black text-amber-900 mt-0.5">0회</div>
+          </div>
+          <div class="bg-orange-50/70 rounded-xl p-2.5 border border-orange-100">
+            <div class="text-[11px] font-bold text-orange-700">🏆 파이널 MVP</div>
+            <div id="ui-fmvp" class="text-base font-black text-orange-900 mt-0.5">0회</div>
+          </div>
+          <div class="bg-blue-50/70 rounded-xl p-2.5 border border-blue-100">
+            <div class="text-[11px] font-bold text-blue-700">👑 정규 MVP / 올스타</div>
+            <div id="ui-mvp-allstar" class="text-base font-black text-blue-900 mt-0.5">0 / 0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 중앙: 1년 단위 시뮬레이션 액션 & 이벤트 존 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- 좌측(7칸): 시즌 진행 컨트롤 / 로딩 연출 / 분기 선택지 -->
+        <div class="lg:col-span-7 space-y-4">
+          <div id="sim-action-card" class="mag-card rounded-3xl p-6 relative overflow-hidden">
+
+            <!-- A. 일반 시즌 진행 대기 상태 -->
+            <div id="view-ready-sim">
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-3 py-1 rounded-full bg-orange-100 text-orange-700 text-xs font-extrabold">
+                  📅 <span id="next-season-label">만 17세 시즌</span> 준비 완료
+                </span>
+                <button onclick="openResetModal()" class="text-xs font-bold text-slate-400 hover:text-red-500 transition">
+                  새 선수 시작
+                </button>
+              </div>
+
+              <h3 id="ready-title" class="text-xl font-black text-slate-900">
+                새로운 1년 시즌을 시뮬레이션할 준비가 되었습니다!
+              </h3>
+              <p id="ready-desc" class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+                버튼을 누르면 1년 동안의 경기와 훈련이 진행되며, 소속 무대 수준과 잠재력에 따라 <strong>OVR이 무작위로 성장</strong>합니다.
+              </p>
+
+              <!-- 직전 시즌 요약 박스 (2년차부터 표시) -->
+              <div id="last-season-box" class="hidden mt-4 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="text-xs font-extrabold text-slate-500">📊 직전 시즌 결과 리포트</span>
+                  <span id="last-growth-badge" class="pop-in px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-100 text-emerald-800">
+                    OVR +4 성장!
+                  </span>
+                </div>
+                <div id="last-stats-line" class="text-sm font-black text-slate-900 tabular-nums">
+                  평균 18.4득점 · 4.2리바운드 · 6.1어시스트
+                </div>
+                <p id="last-headline" class="text-xs text-slate-600 mt-1 leading-relaxed"></p>
+              </div>
+
+              <div class="mt-6">
+                <button id="btn-sim-year" onclick="runOneYearSimulation()" class="btn-primary w-full py-4 rounded-2xl font-extrabold text-base sm:text-lg flex items-center justify-center gap-2">
+                  <span>⏭️ 다음 시즌 진행 (1년 시뮬레이션)</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- B. 1년 시뮬레이션 로딩 연출 화면 -->
+            <div id="view-loading-sim" class="hidden py-6 text-center">
+              <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-orange-100 text-orange-600 text-2xl mb-3 animate-bounce">
+                🏀
+              </div>
+              <h3 id="loading-year-title" class="text-xl font-black text-slate-900">만 18세 시즌 진행 중...</h3>
+              <p id="loading-ticker-text" class="text-sm font-bold text-orange-600 mt-2 min-h-[24px]">
+                비시즌 개인 스킬 트레이닝 돌입...
+              </p>
+
+              <!-- 프로그레스 바 -->
+              <div class="w-full max-w-md mx-auto h-3 bg-slate-100 rounded-full overflow-hidden mt-4 border border-slate-200">
+                <div id="sim-progress-bar" class="h-full bg-gradient-to-r from-orange-500 to-amber-500 rounded-full transition-all duration-150" style="width: 0%"></div>
+              </div>
+              <p class="text-[11px] text-slate-400 font-semibold mt-2">시즌 경기 및 잠재력 성장치 계산 중...</p>
+            </div>
+
+            <!-- C. 커리어 중요 분기 선택지 화면 (진학 / 드래프트 / FA / 클러치) -->
+            <div id="view-decision-event" class="hidden">
+              <div class="flex items-center gap-2 mb-2">
+                <span id="decision-badge" class="px-3 py-1 rounded-full bg-blue-100 text-blue-900 text-xs font-extrabold">
+                  ⚡ 커리어 중대 기로
+                </span>
+              </div>
+              <h3 id="decision-title" class="text-xl font-black text-slate-900">
+                진로 선택의 순간입니다
+              </h3>
+              <p id="decision-desc" class="text-sm text-slate-600 mt-1.5 mb-4 leading-relaxed">
+                선택에 따라 향후 OVR 성장 폭과 커리어 경로가 크게 달라집니다.
+              </p>
+
+              <div id="decision-choices" class="space-y-2.5">
+                <!-- JS 렌더링 -->
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- 우측(5칸): 커리어 타임라인 히스토리 테이블 -->
+        <div class="lg:col-span-5">
+          <div class="mag-card rounded-3xl p-5 h-full flex flex-col">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+              <h4 class="text-sm font-black text-slate-900">📰 시즌별 커리어 연대기</h4>
+              <span id="history-count-badge" class="text-xs font-bold text-slate-400 tabular-nums">0시즌 기록</span>
+            </div>
+
+            <div id="timeline-container" class="mt-3 space-y-2.5 max-h-[420px] overflow-y-auto pr-1 flex-1">
+              <div class="text-center py-12 text-xs text-slate-400 font-medium">
+                아직 진행된 시즌이 없습니다.<br/>[다음 시즌 진행] 버튼을 눌러 커리어를 시작하세요!
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 3. 은퇴 및 커리어 총결산 화면 -->
+    <section id="ending-screen" class="hidden max-w-3xl mx-auto">
+      <div class="mag-card rounded-3xl p-6 sm:p-8 border-2 border-amber-300">
+        <div class="text-center">
+          <span class="inline-block px-3.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-black tracking-widest mb-2">
+            RETIREMENT & LEGACY REPORT
+          </span>
+          <h2 id="end-player-title" class="font-display text-3xl sm:text-4xl text-slate-900">
+            전설의 농구 인생, 마침표를 찍다
+          </h2>
+          <p id="end-summary-sub" class="text-sm text-slate-500 mt-1.5"></p>
+
+          <!-- 최종 위상 등급 배지 -->
+          <div class="my-6 inline-flex flex-col items-center px-8 py-4 rounded-2xl bg-slate-900 text-white shadow-xl">
+            <span class="text-[11px] font-bold text-amber-400 tracking-widest">FINAL CAREER TIER</span>
+            <span id="end-tier-name" class="font-display text-2xl sm:text-3xl text-white mt-1">명예의 전당 (HALL OF FAME)</span>
+          </div>
+
+          <!-- 저장 상태 안내 -->
+          <div id="end-save-status" class="mb-6 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800">
+            ✅ 현재 로그인된 계정의 [커리어 기록실]에 영구 저장되었습니다!
+          </div>
+
+          <!-- 커리어 주요 기록 카드 -->
+          <div id="end-stats-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center mb-6 tabular-nums">
+            <!-- JS 렌더링 -->
+          </div>
+
+          <!-- 수상 및 소속팀 요약 -->
+          <div id="end-bio-box" class="bg-slate-50 rounded-2xl p-4 border border-slate-200 text-left text-sm text-slate-700 leading-relaxed mb-6">
+            <!-- JS 렌더링 -->
+          </div>
+
+          <div class="flex flex-col sm:flex-row justify-center gap-3">
+            <button onclick="openHallOfFameModal()" class="px-6 py-3.5 rounded-2xl btn-navy font-extrabold text-sm">
+              🏆 내 커리어 기록실 열기
+            </button>
+            <button onclick="startFreshFromEnding()" class="px-6 py-3.5 rounded-2xl btn-primary font-extrabold text-sm">
+              🔄 새로운 선수로 다시 도전하기
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 모달 1: 회원가입 / 로그인 -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="mag-card rounded-3xl max-w-md w-full p-6 sm:p-7 relative">
+      <button onclick="closeAuthModal()" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm">✕</button>
+
+      <div class="mb-5">
+        <span class="text-xs font-extrabold text-orange-600 uppercase tracking-wider">HOOP ACCOUNT</span>
+        <h3 id="auth-modal-title" class="text-2xl font-black text-slate-900 mt-0.5">로그인</h3>
+        <p class="text-xs text-slate-500 mt-1">계정을 만들면 은퇴한 선수들의 기록이 영구 보존됩니다.</p>
+      </div>
+
+      <!-- 탭 전환 -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 mb-4">
+        <button type="button" id="auth-tab-login" onclick="switchAuthTab('login')" class="py-2 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm transition">
+          로그인
+        </button>
+        <button type="button" id="auth-tab-signup" onclick="switchAuthTab('signup')" class="py-2 rounded-lg text-xs font-extrabold text-slate-500 hover:text-slate-900 transition">
+          회원가입
+        </button>
+      </div>
+
+      <form onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">아이디 (영문/숫자 또는 이메일)</label>
+          <input id="auth-username" type="text" required minlength="3" placeholder="예: jordan23"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm font-bold text-slate-900 focus:outline-none focus:border-orange-500 focus:bg-white" />
+        </div>
+
+        <div id="auth-nickname-wrap" class="hidden">
+          <label class="block text-xs font-bold text-slate-700 mb-1">감독(유저) 닉네임</label>
+          <input id="auth-nickname" type="text" maxlength="12" placeholder="기록실에 표시될 닉네임"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm font-bold text-slate-900 focus:outline-none focus:border-orange-500 focus:bg-white" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">비밀번호</label>
+          <input id="auth-password" type="password" required minlength="4" placeholder="4자리 이상 입력"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm font-bold text-slate-900 focus:outline-none focus:border-orange-500 focus:bg-white" />
+        </div>
+
+        <p id="auth-error-msg" class="hidden text-xs font-bold text-red-600 bg-red-50 p-2.5 rounded-xl border border-red-200"></p>
+
+        <button type="submit" id="auth-submit-btn" class="btn-primary w-full py-3 rounded-xl font-extrabold text-sm mt-2">
+          로그인하기
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 모달 2: 커리어 기록실 / 명예의 전당 -->
+  <div id="hof-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="mag-card rounded-3xl max-w-3xl w-full p-6 sm:p-7 max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-200">
+        <div>
+          <span class="text-xs font-extrabold text-amber-600 uppercase tracking-wider">HALL OF FAME ARCHIVE</span>
+          <h3 id="hof-modal-title" class="text-xl sm:text-2xl font-black text-slate-900">나의 커리어 기록실</h3>
+        </div>
+        <button onclick="closeHallOfFameModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm">✕</button>
+      </div>
+
+      <div id="hof-body" class="py-4 overflow-y-auto flex-1 space-y-3">
+        <!-- JS 렌더링 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 모달 3: 새 선수 초기화 확인 -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="mag-card rounded-3xl max-w-sm w-full p-6">
+      <h3 class="text-lg font-black text-slate-900">새 선수로 다시 시작할까요?</h3>
+      <p class="text-xs text-slate-600 mt-2 leading-relaxed">현재 진행 중인 선수는 은퇴 처리되지 않고 초기화됩니다. 계속하시겠습니까?</p>
+      <div class="flex justify-end gap-2 mt-5">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">취소</button>
+        <button onclick="confirmResetGame()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-xs font-bold text-white">초기화</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, collection, getDocs, addDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================
+    // 1. Firebase 및 계정/영구 기록 저장소 초기화
+    // =========================================================
+    let db = null;
+    let auth = null;
+    let firebaseUser = null;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'hoop-life-sim';
+
+    async function initCloudBackend() {
+      try {
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          const firebaseConfig = JSON.parse(__firebase_config);
+          const app = initializeApp(firebaseConfig);
+          auth = getAuth(app);
+          db = getFirestore(app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+
+          onAuthStateChanged(auth, (user) => {
+            firebaseUser = user;
+          });
+        }
+      } catch (err) {
+        console.warn('Cloud backend fallback to local registry:', err);
+      }
+    }
+
+    initCloudBackend();
+
+    // 계정 관리 상태 (아이디/비밀번호 기반 앱 계정 + 클라우드 동기화)
+    let currentUser = null; // { username, nickname }
+
+    function restoreSession() {
+      try {
+        const savedSession = sessionStorage.getItem('hoop_active_user');
+        if (savedSession) {
+          currentUser = JSON.parse(savedSession);
+          updateAuthUI();
+        }
+      } catch (e) {}
+    }
+
+    function updateAuthUI() {
+      const outEl = document.getElementById('auth-logged-out');
+      const inEl = document.getElementById('auth-logged-in');
+      const tipEl = document.getElementById('setup-login-tip');
+
+      if (currentUser) {
+        outEl.classList.add('hidden');
+        inEl.classList.remove('hidden');
+        document.getElementById('header-user-name').textContent = `${currentUser.nickname}님`;
+        if (tipEl) tipEl.classList.add('hidden');
+      } else {
+        outEl.classList.remove('hidden');
+        inEl.classList.add('hidden');
+        if (tipEl) tipEl.classList.remove('hidden');
+      }
+    }
+
+    // =========================================================
+    // 2. 게임 상수 및 농구 리그/대학 계층 구조
+    // =========================================================
+    const POSITIONS = [
+      { id: 'PG', name: '포인트 가드', desc: '경기 조율과 어시스트에 특화된 코트 위의 사령관' },
+      { id: 'SG', name: '슈팅 가드', desc: '폭발적인 외곽 3점과 클러치 득점을 책임지는 에이스' },
+      { id: 'SF', name: '스몰 포워드', desc: '득점, 리바운드, 수비 모든 면에서 활약하는 올라운더' },
+      { id: 'PF', name: '파워 포워드', desc: '강인한 피지컬로 골밑과 미드레인지를 장악하는 포워드' },
+      { id: 'C',  name: '센터', desc: '압도적인 높이와 림 프로텍팅으로 페인트존을 지배하는 빅맨' }
+    ];
+
+    const PLAYSTYLES = [
+      { id: 'scorer', name: '🔥 퓨어 스코어러', desc: '득점 폭발력이 뛰어나 평균 득점(PPG)이 높게 형성됩니다.', startBonus: 2, ppgMult: 1.18, rpgMult: 0.92, apgMult: 0.95 },
+      { id: 'maestro', name: '🎯 코트 마에스트로', desc: '패스와 경기 운영 능력이 탁월해 어시스트(APG)가 높습니다.', startBonus: 1, ppgMult: 0.96, rpgMult: 0.95, apgMult: 1.25 },
+      { id: 'twoway', name: '🛡️ 투웨이 에이스', desc: '공수 밸런스가 완벽해 명문 팀 스카우트 선호도가 높습니다.', startBonus: 2, ppgMult: 1.02, rpgMult: 1.12, apgMult: 1.02 },
+      { id: 'freak', name: '⚡ 피지컬 괴물', desc: '잠재력 한계치가 높아 OVR 대폭발 확률이 소폭 상승합니다.', startBonus: 0, ppgMult: 1.05, rpgMult: 1.15, apgMult: 0.95, potBonus: 0.04 }
+    ];
+
+    // 무대 등급(Stage Tier)에 따라 매년 OVR 성장 기대치와 대박 확률이 달라짐!
+    const STAGE_TIERS = {
+      highschool: { label: '고교 농구부', mult: 1.0, badgeColor: 'bg-slate-200 text-slate-800', bonusText: '기본 (x1.0)' },
+      normal_univ: { label: '일반 대학리그', mult: 1.15, badgeColor: 'bg-sky-100 text-sky-800', bonusText: '대학 육성 (+15%)' },
+      elite_univ: { label: 'NCAA 명문 농구대', mult: 1.38, badgeColor: 'bg-indigo-100 text-indigo-900', bonusText: '명문대 특훈 (+38%)' },
+      gleague: { label: 'G리그 / 해외 프로', mult: 1.10, badgeColor: 'bg-amber-100 text-amber-800', bonusText: '하부리그 (+10%)' },
+      nba_rebuild: { label: 'NBA 리빌딩 팀', mult: 1.28, badgeColor: 'bg-orange-100 text-orange-800', bonusText: 'NBA 출전보장 (+28%)' },
+      nba_contender: { label: 'NBA 명문/우승권 구단', mult: 1.50, badgeColor: 'bg-red-100 text-red-800', bonusText: '최고 무대 (+50%)' }
+    };
+
+    const NBA_REBUILD_TEAMS = ['디트로이트 피스톤스', '워싱턴 위저즈', '샬럿 호네츠', '포틀랜드 트레일블레이저스', '유타 재즈', '브루클린 네츠'];
+    const NBA_CONTENDER_TEAMS = ['보스턴 셀틱스', '덴버 너게츠', '오클라호마시티 썬더', '로스앤젤레스 레이크스', '골든스테이트 워리어스', '뉴욕 닉스', '댈러스 매버릭스', '마이애미 히트'];
+
+    const RANDOM_NAMES = ['강태풍', '서진우', '한도윤', '차현성', '윤재혁', '백시우', '이준호', '권민재', '최우빈', '정하늘'];
+
+    // =========================================================
+    // 3. 게임 상태 (State)
+    // =========================================================
+    let selPos = 'PG';
+    let selStyle = 'scorer';
+    let game = null;
+    let isSimulating = false;
+
+    function createNewGame(name, posId, styleId) {
+      const style = PLAYSTYLES.find(s => s.id === styleId);
+      const startOvr = 54 + (style ? style.startBonus : 0) + Math.floor(Math.random() * 4);
+
+      return {
+        name,
+        posId,
+        styleId,
+        age: 17, // 고1(17) -> 고2(18) -> 고3(19) -> 대학/드래프트
+        yearCount: 1,
+        ovr: startOvr,
+        peakOvr: startOvr,
+        stageKey: 'highschool',
+        team: '한국고등학교 농구부',
+        role: '벤치 유망주',
+        isPro: false,
+        proSeasons: [],
+        allHistory: [],
+        awards: {
+          rings: 0,
+          fmvp: 0,
+          mvp: 0,
+          allStar: 0,
+          roty: 0
+        },
+        pendingDecision: null,
+        retired: false
+      };
+    }
+
+    // =========================================================
+    // 4. 핵심 1년 시뮬레이션 & 편차 큰 OVR 성장 알고리즘
+    // =========================================================
+    function rollYearlyOvrChange() {
+      const style = PLAYSTYLES.find(s => s.id === game.styleId);
+      const stage = STAGE_TIERS[game.stageKey];
+      const potBonus = style?.potBonus || 0;
+
+      // 32세 이상 에이징 커브 (노쇠화 구간)
+      if (game.age >= 32) {
+        const declineRoll = Math.random();
+        if (game.age >= 36) {
+          return { delta: -randInt(2, 4), tag: '📉 급격한 노쇠화', tagClass: 'bg-red-100 text-red-700' };
+        }
+        if (declineRoll < 0.25) {
+          return { delta: 0, tag: '🛡️ 철저한 자기관리 (기량 유지)', tagClass: 'bg-blue-100 text-blue-800' };
+        }
+        return { delta: -randInt(1, 3), tag: '⏳ 에이징 커브 시작', tagClass: 'bg-amber-100 text-amber-800' };
+      }
+
+      // 성장기 (17 ~ 31세): 소속 무대(stage.mult)가 좋을수록 대박 확률 및 상승폭 증가
+      const roll = Math.random();
+      const mult = stage.mult;
+
+      // 1) 극악 확률: 역대급 각성 (+11 ~ +15) - 기본 3.5% * 무대보너스
+      const godChance = (0.035 + potBonus) * (mult >= 1.3 ? 1.35 : 1.0);
+      // 2) 낮은 확률: 포텐 대폭발 (+6 ~ +10) - 기본 14% * 무대보너스
+      const boomChance = godChance + (0.14 + potBonus) * mult;
+      // 3) 준수한 성장 (+3 ~ +5) - 기본 36%
+      const goodChance = boomChance + 0.36;
+      // 4) 평범한 성장 (+1 ~ +2) - 기본 34%
+      const normalChance = goodChance + 0.34;
+      // 5) 나머지 (~12%): 성장 정체 / 슬럼프 (0 ~ +1)
+
+      let rawDelta = 0;
+      let tag = '';
+      let tagClass = '';
+
+      if (roll < godChance) {
+        rawDelta = Math.round(randInt(10, 13) * Math.min(1.2, mult * 0.88));
+        rawDelta = Math.max(11, Math.min(15, rawDelta));
+        tag = `⚡ 역대급 각성! (+${rawDelta})`;
+        tagClass = 'bg-purple-100 text-purple-800 border border-purple-300';
+      } else if (roll < boomChance) {
+        rawDelta = Math.round(randInt(5, 8) * Math.min(1.25, mult * 0.92));
+        rawDelta = Math.max(6, Math.min(10, rawDelta));
+        tag = `🔥 포텐 대폭발! (+${rawDelta})`;
+        tagClass = 'bg-orange-100 text-orange-800 border border-orange-300';
+      } else if (roll < goodChance) {
+        rawDelta = Math.round(randInt(3, 4) * (mult >= 1.35 ? 1.25 : 1.0));
+        tag = `📈 순조로운 성장 (+${rawDelta})`;
+        tagClass = 'bg-emerald-100 text-emerald-800';
+      } else if (roll < normalChance) {
+        rawDelta = randInt(1, 2);
+        tag = `➡️ 꾸준한 발전 (+${rawDelta})`;
+        tagClass = 'bg-sky-100 text-sky-800';
+      } else {
+        rawDelta = Math.random() < 0.5 ? 0 : 1;
+        tag = rawDelta === 0 ? '💦 성장 정체 (+0)' : '🐢 더딘 성장 (+1)';
+        tagClass = 'bg-slate-200 text-slate-700';
+      }
+
+      // 28~31세 전성기 후반에는 상승폭 완만화
+      if (game.age >= 28 && rawDelta > 3) {
+        rawDelta = Math.max(2, Math.floor(rawDelta * 0.6));
+        tag = `✨ 전성기 기량 만개 (+${rawDelta})`;
+      }
+
+      // 최대 OVR 99 제한
+      const finalDelta = Math.min(99 - game.ovr, rawDelta);
+      return { delta: finalDelta, tag, tagClass };
+    }
+
+    function calculateSeasonBoxScore() {
+      const style = PLAYSTYLES.find(s => s.id === game.styleId);
+      const ovr = game.ovr;
+
+      // 포지션별 기본 비율
+      const posBase = {
+        PG: { pts: 1.0, reb: 0.42, ast: 1.38 },
+        SG: { pts: 1.18, reb: 0.48, ast: 0.82 },
+        SF: { pts: 1.06, reb: 0.74, ast: 0.78 },
+        PF: { pts: 0.98, reb: 1.12, ast: 0.52 },
+        C:  { pts: 0.94, reb: 1.34, ast: 0.45 }
+      }[game.posId];
+
+      // OVR 60 미만일 때는 출전 시간이 적어 기록이 낮고, OVR 75 이상부터 주전급 스탯 폭발
+      const levelScale = ovr < 65 ? 0.55 : ovr < 75 ? 0.82 : ovr < 85 ? 1.05 : 1.22;
+      const baseIndex = Math.max(4, (ovr - 48) * 0.62 * levelScale);
+
+      const ppg = +(Math.max(2.1, baseIndex * posBase.pts * style.ppgMult + (Math.random() * 2.4 - 1.0))).toFixed(1);
+      const rpg = +(Math.max(1.0, baseIndex * 0.44 * posBase.reb * style.rpgMult + (Math.random() * 1.4 - 0.5))).toFixed(1);
+      const apg = +(Math.max(0.5, baseIndex * 0.40 * posBase.ast * style.apgMult + (Math.random() * 1.4 - 0.5))).toFixed(1);
+
+      return { ppg, rpg, apg };
+    }
+
+    function updateRoleLabel() {
+      const ovr = game.ovr;
+      if (!game.isPro) {
+        game.role = ovr >= 70 ? '전국구 에이스' : ovr >= 62 ? '팀 주전' : '벤치 유망주';
+      } else {
+        if (ovr >= 88) game.role = '리그 슈퍼스타 (1옵션)';
+        else if (ovr >= 80) game.role = '팀 핵심 주전';
+        else if (ovr >= 73) game.role = '식스맨 / 로테이션';
+        else game.role = '벤치 워머';
+      }
+    }
+
+    // 1년 진행 버튼 클릭 시 실행 (짧은 로딩 연출 후 결과 반영)
+    window.runOneYearSimulation = function () {
+      if (!game || isSimulating || game.retired) return;
+      isSimulating = true;
+
+      document.getElementById('view-ready-sim').classList.add('hidden');
+      document.getElementById('view-decision-event').classList.add('hidden');
+      document.getElementById('view-loading-sim').classList.remove('hidden');
+
+      document.getElementById('loading-year-title').textContent = `만 ${game.age}세 시즌 진행 중...`;
+      const bar = document.getElementById('sim-progress-bar');
+      const ticker = document.getElementById('loading-ticker-text');
+
+      const messages = [
+        `${game.team} 프리시즌 합류 및 몸상태 점검...`,
+        '정규시즌 개막! 치열한 주전 경쟁 돌입...',
+        '시즌 중반 클러치 승부처 활약 중...',
+        '시즌 결산 및 개인 기량 평가 집계 중...'
+      ];
+
+      let step = 0;
+      bar.style.width = '10%';
+      ticker.textContent = messages[0];
+
+      const timer = setInterval(() => {
+        step += 1;
+        bar.style.width = `${Math.min(100, step * 25)}%`;
+        if (messages[step]) ticker.textContent = messages[step];
+
+        if (step >= 4) {
+          clearInterval(timer);
+          setTimeout(() => {
+            completeOneYearSimulation();
+            isSimulating = false;
+          }, 180);
+        }
+      }, 210);
+    };
+
+    function completeOneYearSimulation() {
+      // 1. OVR 성장/하락 굴림
+      const growth = rollYearlyOvrChange();
+      game.ovr = Math.max(45, Math.min(99, game.ovr + growth.delta));
+      if (game.ovr > game.peakOvr) game.peakOvr = game.ovr;
+
+      updateRoleLabel();
+
+      // 2. 시즌 기록 산출
+      const box = calculateSeasonBoxScore();
+
+      // 3. 프로 무대일 경우 수상 및 우승 판정
+      const seasonAwards = [];
+      let headline = '';
+
+      if (game.isPro && game.stageKey.startsWith('nba')) {
+        // 신인왕 (프로 첫 해)
+        if (game.proSeasons.length === 0 && (game.ovr >= 75 || box.ppg >= 15.5)) {
+          game.awards.roty += 1;
+          seasonAwards.push('🌟 올해의 신인왕');
+        }
+
+        // 올스타
+        if (game.ovr >= 82 || box.ppg >= 20.5) {
+          game.awards.allStar += 1;
+          seasonAwards.push('⭐ 올스타');
+        }
+
+        // 정규시즌 MVP
+        if (game.ovr >= 89 && box.ppg >= 25.0 && Math.random() < 0.52) {
+          game.awards.mvp += 1;
+          seasonAwards.push('👑 정규시즌 MVP');
+        }
+
+        // NBA 파이널 우승 (컨텐더 팀일수록 유리)
+        const teamBonus = game.stageKey === 'nba_contender' ? 14 : 0;
+        const champRoll = (game.ovr * 0.72) + teamBonus + randInt(-10, 12);
+        if (champRoll >= 82) {
+          game.awards.rings += 1;
+          seasonAwards.push('💍 NBA 우승');
+
+          if (game.ovr >= 84) {
+            game.awards.fmvp += 1;
+            seasonAwards.push('🏆 파이널 MVP');
+          }
+        }
+
+        game.proSeasons.push({
+          age: game.age,
+          team: game.team,
+          ovr: game.ovr,
+          ...box
+        });
+      }
+
+      // 헤드라인 생성
+      if (seasonAwards.includes('🏆 파이널 MVP')) {
+        headline = `[역사적 순간] ${game.name}, ${game.team}를 정상으로 이끌며 영광의 파이널 MVP를 수상했습니다!`;
+      } else if (growth.delta >= 11) {
+        headline = `[리그 충격] ${game.name}의 기량이 1년 만에 수직 상승(OVR +${growth.delta})하며 농구계를 뒤흔들었습니다!`;
+      } else if (growth.delta >= 6) {
+        headline = `[포텐 폭발] 비시즌 특훈이 빛을 발하며 OVR이 ${growth.delta}이나 급상승했습니다!`;
+      } else if (seasonAwards.length > 0) {
+        headline = `${game.team} 소속으로 눈부신 활약을 펼치며 [${seasonAwards.join(', ')}] 영예를 안았습니다.`;
+      } else if (growth.delta < 0) {
+        headline = `세월의 흐름 속에 체력 저하를 겪었으나 베테랑다운 노련미로 시즌을 완주했습니다.`;
+      } else {
+        headline = `${game.team}에서 ${game.role} 역할을 수행하며 평균 ${box.ppg}득점을 기록했습니다.`;
+      }
+
+      // 4. 연대기 기록 저장
+      const recordEntry = {
+        age: game.age,
+        yearCount: game.yearCount,
+        team: game.team,
+        ovr: game.ovr,
+        delta: growth.delta,
+        tag: growth.tag,
+        tagClass: growth.tagClass,
+        box,
+        awards: seasonAwards,
+        headline
+      };
+      game.allHistory.unshift(recordEntry);
+
+      // 직전 시즌 리포트 UI 세팅
+      document.getElementById('last-season-box').classList.remove('hidden');
+      const badgeEl = document.getElementById('last-growth-badge');
+      badgeEl.textContent = growth.tag;
+      badgeEl.className = `pop-in px-2.5 py-0.5 rounded-full text-xs font-black ${growth.tagClass}`;
+      document.getElementById('last-stats-line').textContent =
+        `만 ${game.age}세 (${game.team}) · 평균 ${box.ppg}득점 / ${box.rpg}리바운드 / ${box.apg}어시스트`;
+      document.getElementById('last-headline').textContent = headline;
+
+      // 5. 나이 증가 및 다음 분기 이벤트 체크
+      const finishedAge = game.age;
+      game.age += 1;
+      game.yearCount += 1;
+
+      saveActiveGame();
+      checkPostSeasonBranch(finishedAge);
+    }
+
+    // 시즌 종료 후 진학 / 드래프트 / FA / 은퇴 분기 판정
+    function checkPostSeasonBranch(finishedAge) {
+      document.getElementById('view-loading-sim').classList.add('hidden');
+
+      // 분기 1: 고3(만 19세) 졸업 후 진로 선택 (명문대 vs 일반대 vs 프로 직행)
+      if (finishedAge === 19 && game.stageKey === 'highschool') {
+        showDecisionEvent(
+          '🎓 고교 졸업! 차기 무대를 선택하세요',
+          `현재 OVR ${game.ovr}의 유망주로 고교 무대를 마쳤습니다. 더 좋은 무대에서 뛸수록 매년 OVR 성장 기대치와 대박 확률이 크게 올라갑니다!`,
+          [
+            {
+              title: '🏛️ NCAA 명문 농구대학 진학 (최고의 육성 환경)',
+              sub: game.ovr >= 66 ? '스카우트 합격! 성장 보너스 +38%' : '입학 경쟁 치열 (OVR 66 이상 권장 · 현재도 도전 가능)',
+              onSelect: () => {
+                if (game.ovr >= 64 || Math.random() < 0.45) {
+                  game.stageKey = 'elite_univ';
+                  game.team = '듀크 / 켄터키 명문 대학농구부';
+                  showToast('🎉 명문 농구대학 스카우트 제의를 수락했습니다!', 'success');
+                } else {
+                  game.stageKey = 'normal_univ';
+                  game.team = '주립 대학농구부';
+                  showToast('명문대 주전 경쟁에서 밀려 일반 대학리그로 진학했습니다.', 'warn');
+                }
+                closeDecisionAndRender();
+              }
+            },
+            {
+              title: '🏫 일반 대학리그 진학 (안정적인 주전 보장)',
+              sub: '성장 보너스 +15% · 꾸준한 출전 기회 확보',
+              onSelect: () => {
+                game.stageKey = 'normal_univ';
+                game.team = '한국체육대학교 농구부';
+                showToast('대학농구 무대에 입성했습니다!', 'info');
+                closeDecisionAndRender();
+              }
+            },
+            {
+              title: '🏀 곧바로 프로(NBA 드래프트 / G리그) 조기 도전',
+              sub: game.ovr >= 72 ? '로터리 픽 유력!' : 'OVR이 낮으면 G리그/하부리그부터 시작',
+              onSelect: () => {
+                resolveProEntry();
+                closeDecisionAndRender();
+              }
+            }
+          ]
+        );
+        return;
+      }
+
+      // 분기 2: 대학 2년(만 21세) 마치고 프로 진출
+      if (finishedAge === 21 && (game.stageKey === 'elite_univ' || game.stageKey === 'normal_univ')) {
+        showDecisionEvent(
+          '📣 NBA 신인 드래프트 참가!',
+          `대학 무대에서 갈고닦은 실력(OVR ${game.ovr})으로 세계 최고 무대 NBA 드래프트에 도전합니다.`,
+          [
+            {
+              title: '🎤 드래프트 현장에 참석해 지명을 기다린다',
+              sub: '현재 OVR에 따라 NBA 명문 구단 / 리빌딩 팀 / G리그 결정',
+              onSelect: () => {
+                resolveProEntry();
+                closeDecisionAndRender();
+              }
+            }
+          ]
+        );
+        return;
+      }
+
+      // 분기 3: G리그에서 OVR 73 이상 달성 시 NBA 콜업
+      if (game.stageKey === 'gleague' && game.ovr >= 73) {
+        const team = NBA_REBUILD_TEAMS[Math.floor(Math.random() * NBA_REBUILD_TEAMS.length)];
+        game.stageKey = 'nba_rebuild';
+        game.team = team;
+        showToast(`🔥 G리그를 폭격하고 [${team}]와 NBA 정식 계약을 맺었습니다!`, 'success');
+      }
+
+      // 분기 4: 만 25세, 만 29세 FA 이적 시장 (우승권 강팀 이적 기회)
+      if ((finishedAge === 25 || finishedAge === 29) && game.isPro) {
+        const contender = NBA_CONTENDER_TEAMS[Math.floor(Math.random() * NBA_CONTENDER_TEAMS.length)];
+        const rebuild = NBA_REBUILD_TEAMS[Math.floor(Math.random() * NBA_REBUILD_TEAMS.length)];
+
+        showDecisionEvent(
+          '✍️ FA 시장 개막! 새로운 계약과 팀을 선택하세요',
+          `전성기를 맞이한 ${game.name}(OVR ${game.ovr})에게 여러 NBA 구단들이 러브콜을 보냈습니다.`,
+          [
+            {
+              title: `🏆 우승 후보 명문 구단 [${contender}] 이적`,
+              sub: game.ovr >= 78 ? '성장 보너스 +50% · 파이널 우승 및 파이널 MVP 도전 최적!' : 'OVR 78 이상일 때 주전 계약 성사 확률 높음',
+              onSelect: () => {
+                if (game.ovr >= 77 || Math.random() < 0.4) {
+                  game.stageKey = 'nba_contender';
+                  game.team = contender;
+                  showToast(`💍 우승 후보 [${contender}] 유니폼을 입습니다!`, 'success');
+                } else {
+                  game.stageKey = 'nba_rebuild';
+                  game.team = rebuild;
+                  showToast(`명문 구단 영입이 무산되어 [${rebuild}]와 계약했습니다.`, 'warn');
+                }
+                closeDecisionAndRender();
+              }
+            },
+            {
+              title: `🔥 리빌딩 팀 [${rebuild}]의 1옵션 에이스로 이적`,
+              sub: '성장 보너스 +28% · 팀의 절대적 에이스 대우',
+              onSelect: () => {
+                game.stageKey = 'nba_rebuild';
+                game.team = rebuild;
+                showToast(`[${rebuild}]의 프랜차이즈 스타로 합류했습니다!`, 'info');
+                closeDecisionAndRender();
+              }
+            }
+          ]
+        );
+        return;
+      }
+
+      // 분기 5: 만 36세 이상 베테랑 은퇴 선택 (만 40세는 자동 은퇴)
+      if (finishedAge >= 39) {
+        finalizeRetirement();
+        return;
+      }
+
+      if (finishedAge >= 35) {
+        showDecisionEvent(
+          '⏳ 베테랑의 기로: 현역 연장 vs 명예로운 은퇴',
+          `만 ${game.age}세를 맞이했습니다. 노쇠화가 진행 중이지만 아직 코트에 남을지, 박수받을 때 떠날지 선택할 수 있습니다.`,
+          [
+            {
+              title: '🔥 1년 더 현역으로 뛴다 (라스트 댄스)',
+              sub: '다음 시즌 계속 진행',
+              onSelect: () => {
+                closeDecisionAndRender();
+              }
+            },
+            {
+              title: '🎙️ 현역 은퇴를 선언하고 커리어 결산 보기',
+              sub: '통산 성적 집계 및 명예의 전당 기록실 저장',
+              onSelect: () => {
+                finalizeRetirement();
+              }
+            }
+          ]
+        );
+        return;
+      }
+
+      // 일반 시즌 대기 상태로 복귀
+      document.getElementById('view-ready-sim').classList.remove('hidden');
+      renderGameUI();
+    }
+
+    function resolveProEntry() {
+      game.isPro = true;
+      if (game.ovr >= 79) {
+        const team = NBA_CONTENDER_TEAMS[Math.floor(Math.random() * NBA_CONTENDER_TEAMS.length)];
+        game.stageKey = 'nba_contender';
+        game.team = team;
+        showToast(`🎊 전체 상위 로터리 픽으로 명문 [${team}]에 지명되었습니다!`, 'success');
+      } else if (game.ovr >= 70) {
+        const team = NBA_REBUILD_TEAMS[Math.floor(Math.random() * NBA_REBUILD_TEAMS.length)];
+        game.stageKey = 'nba_rebuild';
+        game.team = team;
+        showToast(`🏀 NBA 드래프트를 통해 [${team}]에 입단했습니다!`, 'success');
+      } else {
+        game.stageKey = 'gleague';
+        game.team = 'NBA G리그 산하 육성팀';
+        showToast('드래프트에서 지명되지 못해 G리그에서 NBA 콜업을 노립니다!', 'warn');
+      }
+    }
+
+    function showDecisionEvent(title, desc, choices) {
+      document.getElementById('view-ready-sim').classList.add('hidden');
+      document.getElementById('view-decision-event').classList.remove('hidden');
+
+      document.getElementById('decision-title').textContent = title;
+      document.getElementById('decision-desc').textContent = desc;
+
+      const container = document.getElementById('decision-choices');
+      container.innerHTML = '';
+      choices.forEach(c => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'choice-card w-full text-left p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col gap-1';
+        btn.innerHTML = `
+          <span class="text-sm font-black text-slate-900">${c.title}</span>
+          <span class="text-xs font-semibold text-orange-600">${c.sub}</span>
+        `;
+        btn.onclick = c.onSelect;
+        container.appendChild(btn);
+      });
+
+      renderGameUI();
+    }
+
+    function closeDecisionAndRender() {
+      updateRoleLabel();
+      saveActiveGame();
+      document.getElementById('view-decision-event').classList.add('hidden');
+      document.getElementById('view-ready-sim').classList.remove('hidden');
+      renderGameUI();
+    }
+
+    // =========================================================
+    // 5. 은퇴 처리 및 로그인 계정 영구 저장
+    // =========================================================
+    async function finalizeRetirement() {
+      game.retired = true;
+      localStorage.removeItem('hoop_active_career');
+
+      const proCount = game.proSeasons.length;
+      const avgPpg = proCount > 0 ? +(game.proSeasons.reduce((a, b) => a + b.ppg, 0) / proCount).toFixed(1) : 0;
+      const avgRpg = proCount > 0 ? +(game.proSeasons.reduce((a, b) => a + b.rpg, 0) / proCount).toFixed(1) : 0;
+      const avgApg = proCount > 0 ? +(game.proSeasons.reduce((a, b) => a + b.apg, 0) / proCount).toFixed(1) : 0;
+
+      const a = game.awards;
+      const legacyScore = (a.rings * 25) + (a.fmvp * 35) + (a.mvp * 30) + (a.allStar * 8) + (a.roty * 10) + Math.max(0, game.peakOvr - 70);
+
+      let tierLabel = '저니맨 베테랑 (JOURNEYMAN)';
+      if (legacyScore >= 170) tierLabel = '역대 최고 GOAT (THE GOAT)';
+      else if (legacyScore >= 100) tierLabel = '명예의 전당 영구결번 (HALL OF FAME)';
+      else if (legacyScore >= 45) tierLabel = '프랜차이즈 올스타 (ALL-STAR)';
+      else if (legacyScore >= 15) tierLabel = '견고한 NBA 주전 (SOLID STARTER)';
+
+      const careerSummary = {
+        id: 'career_' + Date.now(),
+        playerName: game.name,
+        posId: game.posId,
+        peakOvr: game.peakOvr,
+        totalSeasons: game.allHistory.length,
+        avgPpg,
+        avgRpg,
+        avgApg,
+        awards: { ...a },
+        lastTeam: game.team,
+        tierLabel,
+        retiredAt: new Date().toLocaleDateString('ko-KR')
+      };
+
+      // 로그인된 계정에 영구 저장
+      const saveStatusEl = document.getElementById('end-save-status');
+      if (currentUser) {
+        await saveCareerToAccount(currentUser.username, careerSummary);
+        saveStatusEl.className = 'mb-6 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800';
+        saveStatusEl.textContent = `✅ [${currentUser.nickname}] 계정의 커리어 기록실에 영구 저장되었습니다!`;
+      } else {
+        // 비로그인 상태라도 임시 로컬 기록실에 보관하고 로그인 유도
+        await saveCareerToAccount('__guest__', careerSummary);
+        saveStatusEl.className = 'mb-6 p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800';
+        saveStatusEl.textContent = '⚠️ 비로그인 상태라 브라우저 임시 기록실에만 보관되었습니다. 로그인하면 계정에 영구 저장됩니다!';
+      }
+
+      // 엔딩 UI 렌더링
+      document.getElementById('game-screen').classList.add('hidden');
+      document.getElementById('ending-screen').classList.remove('hidden');
+
+      document.getElementById('end-player-title').textContent = `${game.name}, 영광의 코트를 떠나다`;
+      document.getElementById('end-summary-sub').textContent = `총 ${game.allHistory.length}시즌 활약 · 최고 OVR ${game.peakOvr} · 마지막 소속: ${game.team}`;
+      document.getElementById('end-tier-name').textContent = tierLabel;
+
+      document.getElementById('end-stats-grid').innerHTML = `
+        <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+          <div class="text-[11px] font-bold text-slate-400">최고 OVR</div>
+          <div class="text-xl font-black text-orange-600 mt-0.5">${game.peakOvr}</div>
+        </div>
+        <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+          <div class="text-[11px] font-bold text-slate-400">프로 통산 평균</div>
+          <div class="text-sm font-black text-slate-900 mt-1">${avgPpg} / ${avgRpg} / ${avgApg}</div>
+        </div>
+        <div class="bg-amber-50 p-3.5 rounded-2xl border border-amber-200">
+          <div class="text-[11px] font-bold text-amber-700">우승 / 파이널 MVP</div>
+          <div class="text-xl font-black text-amber-900 mt-0.5">${a.rings}회 / ${a.fmvp}회</div>
+        </div>
+        <div class="bg-blue-50 p-3.5 rounded-2xl border border-blue-200">
+          <div class="text-[11px] font-bold text-blue-700">정규 MVP / 올스타</div>
+          <div class="text-xl font-black text-blue-900 mt-0.5">${a.mvp}회 / ${a.allStar}회</div>
+        </div>
+      `;
+
+      document.getElementById('end-bio-box').innerHTML = `
+        <strong class="text-slate-900">📜 커리어 최종 평가:</strong><br/>
+        ${game.name}(${game.posId}) 선수는 고교 벤치 유망주로 시작해 최고 OVR <strong>${game.peakOvr}</strong>에 도달했습니다.
+        프로 통산 <strong>우승 ${a.rings}회</strong>, <strong>파이널 MVP ${a.fmvp}회</strong>, <strong>정규시즌 MVP ${a.mvp}회</strong>,
+        <strong>올스타 ${a.allStar}회</strong>의 금자탑을 쌓고 명예롭게 은퇴했습니다.
+      `;
+    }
+
+    // 계정별 기록실 저장 (Firestore + LocalStorage 하이브리드 영구 저장)
+    async function saveCareerToAccount(username, summary) {
+      // 1. LocalStorage 저장
+      const key = `hoop_records_${username}`;
+      const existing = JSON.parse(localStorage.getItem(key) || '[]');
+      existing.unshift(summary);
+      localStorage.setItem(key, JSON.stringify(existing));
+
+      // 2. Firestore 클라우드 저장 (연동된 경우)
+      if (db && firebaseUser && username !== '__guest__') {
+        try {
+          const colRef = collection(db, 'artifacts', appId, 'public', 'data', `records_${username}`);
+          await addDoc(colRef, summary);
+        } catch (e) {
+          console.warn('Cloud record sync skipped:', e);
+        }
+      }
+    }
+
+    async function fetchAccountRecords(username) {
+      const localList = JSON.parse(localStorage.getItem(`hoop_records_${username}`) || '[]');
+      if (db && firebaseUser && username !== '__guest__') {
+        try {
+          const colRef = collection(db, 'artifacts', appId, 'public', 'data', `records_${username}`);
+          const snap = await getDocs(colRef);
+          const cloudList = [];
+          snap.forEach(d => cloudList.push(d.data()));
+          // 중복 제거 병합
+          const map = new Map();
+          [...cloudList, ...localList].forEach(item => map.set(item.id, item));
+          return Array.from(map.values()).sort((a, b) => (b.id > a.id ? 1 : -1));
+        } catch (e) {
+          return localList;
+        }
+      }
+      return localList;
+    }
+
+    // =========================================================
+    // 6. 회원가입 / 로그인 모달 핸들러
+    // =========================================================
+    let authMode = 'login';
+
+    window.openAuthModal = function (mode = 'login') {
+      switchAuthTab(mode);
+      document.getElementById('auth-error-msg').classList.add('hidden');
+      document.getElementById('auth-modal').classList.remove('hidden');
+    };
+
+    window.closeAuthModal = function () {
+      document.getElementById('auth-modal').classList.add('hidden');
+    };
+
+    window.switchAuthTab = function (mode) {
+      authMode = mode;
+      const isLogin = mode === 'login';
+      document.getElementById('auth-modal-title').textContent = isLogin ? '로그인' : '회원가입';
+      document.getElementById('auth-submit-btn').textContent = isLogin ? '로그인하기' : '가입하고 시작하기';
+      document.getElementById('auth-nickname-wrap').classList.toggle('hidden', isLogin);
+
+      document.getElementById('auth-tab-login').className = isLogin
+        ? 'py-2 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm transition'
+        : 'py-2 rounded-lg text-xs font-extrabold text-slate-500 hover:text-slate-900 transition';
+
+      document.getElementById('auth-tab-signup').className = !isLogin
+        ? 'py-2 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm transition'
+        : 'py-2 rounded-lg text-xs font-extrabold text-slate-500 hover:text-slate-900 transition';
+    };
+
+    window.handleAuthSubmit = async function (e) {
+      e.preventDefault();
+      const username = document.getElementById('auth-username').value.trim().toLowerCase();
+      const password = document.getElementById('auth-password').value.trim();
+      const nicknameInput = document.getElementById('auth-nickname').value.trim();
+      const errEl = document.getElementById('auth-error-msg');
+      errEl.classList.add('hidden');
+
+      const usersDB = JSON.parse(localStorage.getItem('hoop_users_registry') || '{}');
+
+      if (authMode === 'signup') {
+        if (usersDB[username]) {
+          errEl.textContent = '이미 사용 중인 아이디입니다. 다른 아이디를 입력해주세요.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        const nickname = nicknameInput || username;
+        usersDB[username] = { username, password, nickname };
+        localStorage.setItem('hoop_users_registry', JSON.stringify(usersDB));
+
+        // 클라우드에도 유저 프로필 저장
+        if (db && firebaseUser) {
+          try {
+            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'users', username), { username, nickname, createdAt: Date.now() });
+          } catch (err) {}
+        }
+
+        currentUser = { username, nickname };
+        sessionStorage.setItem('hoop_active_user', JSON.stringify(currentUser));
+        updateAuthUI();
+        closeAuthModal();
+        showToast(`🎉 환영합니다, ${nickname}님! 회원가입이 완료되었습니다.`, 'success');
+      } else {
+        const record = usersDB[username];
+        if (!record || record.password !== password) {
+          errEl.textContent = '아이디 또는 비밀번호가 일치하지 않습니다.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        currentUser = { username: record.username, nickname: record.nickname };
+        sessionStorage.setItem('hoop_active_user', JSON.stringify(currentUser));
+        updateAuthUI();
+        closeAuthModal();
+        showToast(`👋 ${record.nickname}님, 다시 오신 것을 환영합니다!`, 'success');
+      }
+    };
+
+    window.logoutUser = function () {
+      currentUser = null;
+      sessionStorage.removeItem('hoop_active_user');
+      updateAuthUI();
+      showToast('로그아웃 되었습니다.', 'info');
+    };
+
+    // =========================================================
+    // 7. 커리어 기록실 (명예의 전당) 모달 열람
+    // =========================================================
+    window.openHallOfFameModal = async function () {
+      document.getElementById('hof-modal').classList.remove('hidden');
+      const bodyEl = document.getElementById('hof-body');
+      const titleEl = document.getElementById('hof-modal-title');
+
+      const targetUser = currentUser ? currentUser.username : '__guest__';
+      titleEl.textContent = currentUser
+        ? `🏆 ${currentUser.nickname}님의 커리어 기록실`
+        : '🏆 임시 커리어 기록실 (비로그인)';
+
+      bodyEl.innerHTML = `<div class="py-10 text-center text-xs font-bold text-slate-400">기록을 불러오는 중...</div>`;
+
+      const records = await fetchAccountRecords(targetUser);
+
+      if (records.length === 0) {
+        bodyEl.innerHTML = `
+          <div class="py-12 text-center space-y-2">
+            <div class="text-3xl">🏀</div>
+            <p class="text-sm font-extrabold text-slate-700">아직 은퇴하여 등록된 선수가 없습니다.</p>
+            <p class="text-xs text-slate-400">선수를 육성하고 은퇴하면 이곳에 전설의 기록이 영구 보존됩니다!</p>
+          </div>
+        `;
+        return;
+      }
+
+      bodyEl.innerHTML = records.map(r => `
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-orange-600 text-white text-[11px] font-black">${r.posId}</span>
+              <span class="text-base font-black text-slate-900">${r.playerName}</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-extrabold">${r.tierLabel}</span>
+            </div>
+            <p class="text-xs text-slate-600 mt-1 font-medium">
+              통산 ${r.totalSeasons}시즌 · 프로 평균 <strong>${r.avgPpg}득점 / ${r.avgRpg}리바 / ${r.avgApg}어시</strong> · 마지막 팀: ${r.lastTeam}
+            </p>
+            <div class="flex flex-wrap gap-2 mt-1.5 text-[11px] font-extrabold text-slate-700">
+              <span>💍 우승 ${r.awards?.rings || 0}회</span>
+              <span>🏆 파이널 MVP ${r.awards?.fmvp || 0}회</span>
+              <span>👑 정규 MVP ${r.awards?.mvp || 0}회</span>
+              <span>⭐ 올스타 ${r.awards?.allStar || 0}회</span>
+            </div>
+          </div>
+
+          <div class="flex sm:flex-col items-center sm:items-end justify-between border-t sm:border-t-0 pt-2 sm:pt-0 border-slate-200 shrink-0">
+            <div class="text-xs font-bold text-slate-400">최고 OVR</div>
+            <div class="text-2xl font-black text-orange-600 tabular-nums">${r.peakOvr}</div>
+            <div class="text-[10px] text-slate-400">${r.retiredAt || ''}</div>
+          </div>
+        </div>
+      `).join('');
+    };
+
+    window.closeHallOfFameModal = function () {
+      document.getElementById('hof-modal').classList.add('hidden');
+    };
+
+    // =========================================================
+    // 8. UI 렌더링 및 화면 전환 유틸리티
+    // =========================================================
+    function initSetupUI() {
+      const posGrid = document.getElementById('position-grid');
+      posGrid.innerHTML = POSITIONS.map(p => `
+        <button type="button" onclick="selectPos('${p.id}')"
+          class="py-3 px-2 rounded-2xl border text-center transition ${selPos === p.id ? 'bg-orange-50 border-orange-500 text-orange-900 shadow-sm' : 'bg-slate-50 border-slate-200 text-slate-500 hover:border-slate-300'}">
+          <div class="text-sm font-black">${p.id}</div>
+          <div class="text-[10px] font-bold mt-0.5 truncate">${p.name}</div>
+        </button>
+      `).join('');
+
+      const activePos = POSITIONS.find(p => p.id === selPos);
+      document.getElementById('position-desc').textContent = `💡 ${activePos.name}: ${activePos.desc}`;
+
+      const styleGrid = document.getElementById('style-grid');
+      styleGrid.innerHTML = PLAYSTYLES.map(s => `
+        <button type="button" onclick="selectStyle('${s.id}')"
+          class="p-3.5 rounded-2xl border text-left transition ${selStyle === s.id ? 'bg-orange-50 border-orange-500 shadow-sm' : 'bg-slate-50 border-slate-200 hover:border-slate-300'}">
+          <div class="text-xs font-black ${selStyle === s.id ? 'text-orange-700' : 'text-slate-800'}">${s.name}</div>
+          <div class="text-[11px] text-slate-500 mt-1 leading-snug">${s.desc}</div>
+        </button>
+      `).join('');
+
+      const savedActive = localStorage.getItem('hoop_active_career');
+      if (savedActive) {
+        document.getElementById('btn-resume-active').classList.remove('hidden');
+      } else {
+        document.getElementById('btn-resume-active').classList.add('hidden');
+      }
+    }
+
+    window.selectPos = function (id) {
+      selPos = id;
+      initSetupUI();
+    };
+
+    window.selectStyle = function (id) {
+      selStyle = id;
+      initSetupUI();
+    };
+
+    window.randomizeName = function () {
+      document.getElementById('input-name').value = RANDOM_NAMES[Math.floor(Math.random() * RANDOM_NAMES.length)];
+    };
+
+    window.startNewCareer = function () {
+      const name = document.getElementById('input-name').value.trim() || '강태풍';
+      game = createNewGame(name, selPos, selStyle);
+      saveActiveGame();
+
+      document.getElementById('setup-screen').classList.add('hidden');
+      document.getElementById('ending-screen').classList.add('hidden');
+      document.getElementById('game-screen').classList.remove('hidden');
+      document.getElementById('last-season-box').classList.add('hidden');
+      document.getElementById('view-decision-event').classList.add('hidden');
+      document.getElementById('view-ready-sim').classList.remove('hidden');
+
+      renderGameUI();
+    };
+
+    window.resumeActiveGame = function () {
+      try {
+        const raw = localStorage.getItem('hoop_active_career');
+        if (!raw) return;
+        game = JSON.parse(raw);
+        document.getElementById('setup-screen').classList.add('hidden');
+        document.getElementById('game-screen').classList.remove('hidden');
+        renderGameUI();
+        showToast(`${game.name} 선수의 커리어를 이어합니다!`, 'info');
+      } catch (e) {}
+    };
+
+    window.goHomeView = function () {
+      document.getElementById('game-screen').classList.add('hidden');
+      document.getElementById('ending-screen').classList.add('hidden');
+      document.getElementById('setup-screen').classList.remove('hidden');
+      initSetupUI();
+    };
+
+    window.startFreshFromEnding = function () {
+      game = null;
+      goHomeView();
+    };
+
+    window.openResetModal = function () {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    };
+
+    window.closeResetModal = function () {
+      document.getElementById('reset-modal').classList.add('hidden');
+    };
+
+    window.confirmResetGame = function () {
+      closeResetModal();
+      localStorage.removeItem('hoop_active_career');
+      game = null;
+      goHomeView();
+    };
+
+    function saveActiveGame() {
+      if (!game || game.retired) return;
+      localStorage.setItem('hoop_active_career', JSON.stringify(game));
+    }
+
+    function renderGameUI() {
+      if (!game) return;
+      const stage = STAGE_TIERS[game.stageKey];
+      const style = PLAYSTYLES.find(s => s.id === game.styleId);
+
+      document.getElementById('ui-pos-badge').textContent = game.posId;
+      const stageBadge = document.getElementById('ui-stage-badge');
+      stageBadge.textContent = stage.label;
+      stageBadge.className = `px-2.5 py-0.5 rounded-lg text-xs font-extrabold ${stage.badgeColor}`;
+
+      document.getElementById('ui-age-text').textContent = `만 ${game.age}세 · ${game.yearCount}년차`;
+      document.getElementById('ui-player-name').textContent = game.name;
+      document.getElementById('ui-style-label').textContent = style ? style.name : '';
+      document.getElementById('ui-team-text').textContent = `${game.team} (${game.role})`;
+
+      document.getElementById('ui-tier-bonus').textContent = stage.bonusText;
+      document.getElementById('ui-role-text').textContent = `역대 최고 OVR: ${game.peakOvr}`;
+      document.getElementById('ui-ovr').textContent = game.ovr;
+
+      // 최근 변동치 뱃지
+      const diffEl = document.getElementById('ui-ovr-diff');
+      if (game.allHistory.length > 0) {
+        const lastDelta = game.allHistory[0].delta;
+        diffEl.classList.remove('hidden');
+        diffEl.textContent = lastDelta >= 0 ? `+${lastDelta}` : `${lastDelta}`;
+        diffEl.className = `text-[11px] font-extrabold mt-0.5 ${lastDelta > 0 ? 'text-emerald-400' : lastDelta < 0 ? 'text-red-400' : 'text-slate-400'}`;
+      } else {
+        diffEl.classList.add('hidden');
+      }
+
+      // 프로 통산 평균
+      const proLen = game.proSeasons.length;
+      if (proLen > 0) {
+        document.getElementById('ui-avg-ppg').textContent = (game.proSeasons.reduce((a, b) => a + b.ppg, 0) / proLen).toFixed(1);
+        document.getElementById('ui-avg-rpg').textContent = (game.proSeasons.reduce((a, b) => a + b.rpg, 0) / proLen).toFixed(1);
+        document.getElementById('ui-avg-apg').textContent = (game.proSeasons.reduce((a, b) => a + b.apg, 0) / proLen).toFixed(1);
+      } else {
+        document.getElementById('ui-avg-ppg').textContent = '-';
+        document.getElementById('ui-avg-rpg').textContent = '-';
+        document.getElementById('ui-avg-apg').textContent = '-';
+      }
+
+      const a = game.awards;
+      document.getElementById('ui-rings').textContent = `${a.rings}회`;
+      document.getElementById('ui-fmvp').textContent = `${a.fmvp}회`;
+      document.getElementById('ui-mvp-allstar').textContent = `${a.mvp} / ${a.allStar}`;
+
+      // 다음 시즌 안내 텍스트
+      document.getElementById('next-season-label').textContent = `만 ${game.age}세 시즌`;
+      document.getElementById('ready-title').textContent = `만 ${game.age}세 시즌을 시뮬레이션할 준비가 되었습니다!`;
+
+      // 연대기 렌더링
+      document.getElementById('history-count-badge').textContent = `${game.allHistory.length}시즌 기록`;
+      const timelineEl = document.getElementById('timeline-container');
+
+      if (game.allHistory.length === 0) {
+        timelineEl.innerHTML = `
+          <div class="text-center py-12 text-xs text-slate-400 font-medium">
+            아직 진행된 시즌이 없습니다.<br/>[다음 시즌 진행] 버튼을 눌러 커리어를 시작하세요!
+          </div>
+        `;
+      } else {
+        timelineEl.innerHTML = game.allHistory.map(item => `
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-black text-slate-900">만 ${item.age}세</span>
+                <span class="text-[11px] font-bold text-slate-500 truncate max-w-[140px]">· ${item.team}</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="text-xs font-black text-slate-900 tabular-nums">OVR ${item.ovr}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${item.tagClass}">${item.tag}</span>
+              </div>
+            </div>
+
+            <div class="text-xs font-extrabold text-orange-700 tabular-nums">
+              ${item.box.ppg}득점 · ${item.box.rpg}리바 · ${item.box.apg}어시
+              ${item.awards.length > 0 ? `<span class="ml-1.5 text-amber-700">[${item.awards.join(', ')}]</span>` : ''}
+            </div>
+
+            <p class="text-[11px] text-slate-600 leading-snug">${item.headline}</p>
+          </div>
+        `).join('');
+      }
+    }
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const styles = {
+        info: 'bg-slate-900 text-white border-slate-700',
+        success: 'bg-emerald-700 text-white border-emerald-500',
+        warn: 'bg-amber-600 text-white border-amber-400'
+      };
+      el.className = `px-4 py-2.5 rounded-2xl border shadow-lg text-xs font-bold transition-all duration-300 ${styles[type] || styles.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(6px)';
+        setTimeout(() => el.remove(), 250);
+      }, 2400);
+    }
+
+    // 앱 시작 초기화
+    restoreSession();
+    initSetupUI();
+  </script>
+</body>
+</html>
