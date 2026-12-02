@@ -1,0 +1,1871 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>벤치에서 파이널 MVP까지 | THE GOAT ROAD</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Inter:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-arena: #090d16;
+      --card-slate: #111827;
+      --border-court: #1f2937;
+      --accent-orange: #f97316;
+      --accent-amber: #fbbf24;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+      background-color: var(--bg-arena);
+      color: #f3f4f6;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(249, 115, 22, 0.12), transparent 55%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 100% 100%, 32px 32px, 32px 32px;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Black Han Sans', 'Noto Sans KR', sans-serif;
+      letter-spacing: 0.02em;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 전술 보드 패널 스타일 */
+    .tactical-card {
+      background: linear-gradient(145deg, rgba(17, 24, 39, 0.96), rgba(11, 15, 25, 0.98));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7);
+    }
+
+    /* 농구공 그라데이션 버튼 */
+    .btn-hoop {
+      background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+      box-shadow: 0 4px 15px rgba(249, 115, 22, 0.35);
+      transition: all 0.18s ease;
+    }
+    .btn-hoop:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(249, 115, 22, 0.5);
+      filter: brightness(1.06);
+    }
+    .btn-hoop:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn-hoop:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* 선택지 버튼 애니메이션 */
+    .choice-btn {
+      transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .choice-btn:hover {
+      border-color: #f97316;
+      background-color: rgba(249, 115, 22, 0.12);
+      transform: translateX(4px);
+    }
+
+    /* 커스텀 스크롤바 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0f19;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #374151;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #f97316;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.4); }
+      50% { box-shadow: 0 0 0 8px rgba(249, 115, 22, 0); }
+    }
+    .clutch-pulse {
+      animation: pulseGlow 2s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 상단 전광판 헤더 -->
+  <header class="sticky top-0 z-30 border-b border-gray-800 bg-[#090d16]/90 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center shadow-lg shadow-orange-500/20">
+          <!-- 농구공 SVG 아이콘 -->
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
+            <path d="M2 12h20"></path>
+            <path d="M4.93 4.93c4.08 2.38 10.06 2.38 14.14 0"></path>
+            <path d="M4.93 19.07c4.08-2.38 10.06-2.38 14.14 0"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-display text-lg sm:text-xl tracking-wide text-white leading-none">
+            벤치에서 <span class="text-orange-500">파이널 MVP</span>까지
+          </h1>
+          <p class="text-[11px] text-gray-400 tracking-wider uppercase font-semibold">THE GOAT ROAD : BASKETBALL SIM</p>
+        </div>
+      </div>
+
+      <div id="header-controls" class="hidden flex items-center gap-2">
+        <button onclick="saveGame(true)" class="px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs font-semibold text-gray-200 border border-gray-700 transition">
+          💾 저장
+        </button>
+        <button onclick="openResetModal()" class="px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-red-950/60 text-xs font-semibold text-gray-300 hover:text-red-300 border border-gray-700 transition">
+          새 커리어
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 토스트 알림 컨테이너 (alert 대체) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- 메인 컨테이너 -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+
+    <!-- 1. 캐릭터 생성 화면 -->
+    <section id="setup-screen" class="max-w-2xl mx-auto">
+      <div class="tactical-card rounded-2xl p-6 sm:p-8 border border-gray-800">
+        <div class="text-center mb-6">
+          <span class="inline-block px-3 py-1 rounded-full bg-orange-500/15 text-orange-400 text-xs font-bold tracking-wider mb-2 border border-orange-500/30">
+            ROOKIE SCOUTING REPORT
+          </span>
+          <h2 class="font-display text-2xl sm:text-3xl text-white">당신의 농구 인생이 시작됩니다</h2>
+          <p class="text-sm text-gray-400 mt-1">고교 벤치 멤버로 시작해 드래프트, 올스타, 그리고 영구결번 전설에 도전하세요.</p>
+        </div>
+
+        <div class="space-y-5">
+          <!-- 선수 이름 -->
+          <div>
+            <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-2">선수 이름 (Player Name)</label>
+            <div class="flex gap-2">
+              <input id="input-name" type="text" maxlength="14" placeholder="예: 강백호, 서태웅, 정대만..." value="강태풍"
+                class="flex-1 bg-gray-900/90 border border-gray-700 rounded-xl px-4 py-3 text-white font-semibold focus:outline-none focus:border-orange-500 transition" />
+              <button type="button" onclick="randomizeName()" class="px-4 py-3 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-700 text-xs font-bold text-gray-300 whitespace-nowrap">
+                🎲 랜덤
+              </button>
+            </div>
+          </div>
+
+          <!-- 포지션 선택 -->
+          <div>
+            <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-2">포지션 (Position)</label>
+            <div id="position-grid" class="grid grid-cols-5 gap-2">
+              <!-- JS로 렌더링 -->
+            </div>
+            <p id="position-desc" class="text-xs text-orange-400/90 mt-2 bg-orange-500/10 border border-orange-500/20 rounded-lg px-3 py-2"></p>
+          </div>
+
+          <!-- 플레이스타일 선택 -->
+          <div>
+            <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-2">플레이스타일 (Archetype)</label>
+            <div id="archetype-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <!-- JS로 렌더링 -->
+            </div>
+          </div>
+
+          <!-- 시작 버튼 -->
+          <div class="pt-3 flex flex-col sm:flex-row gap-3">
+            <button onclick="startNewCareer()" class="btn-hoop flex-1 py-3.5 rounded-xl font-bold text-white text-base tracking-wide">
+              🏀 코트 위로 입장하기 (18세 시작)
+            </button>
+            <button id="btn-load-save" onclick="loadGame()" class="hidden px-5 py-3.5 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-600 font-bold text-sm text-amber-400">
+              📂 이어하기
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 메인 게임 플레이 대시보드 -->
+    <section id="game-screen" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+      <!-- 좌측 사이드바: 선수 프로필 & 육각형 레이더 차트 -->
+      <aside class="lg:col-span-4 space-y-4">
+        <!-- 선수 전광판 카드 -->
+        <div class="tactical-card rounded-2xl p-5 relative overflow-hidden">
+          <div class="absolute top-0 right-0 w-28 h-28 bg-orange-500/10 rounded-full blur-2xl -mr-10 -mt-10"></div>
+
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span id="ui-pos-badge" class="px-2 py-0.5 rounded bg-orange-500 text-white text-xs font-black">PG</span>
+                <span id="ui-age-badge" class="text-xs font-bold text-gray-400 tabular-nums">18세 · 루키 전 단계</span>
+              </div>
+              <h2 id="ui-player-name" class="text-2xl font-black text-white mt-1">강태풍</h2>
+              <p id="ui-team-name" class="text-xs font-semibold text-amber-400 mt-0.5">한국고 농구부 (후보)</p>
+              <p id="ui-archetype-tag" class="text-[11px] text-gray-400 mt-0.5">플레이메이커</p>
+            </div>
+
+            <!-- 종합 OVR 배지 -->
+            <div class="flex flex-col items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-b from-gray-800 to-gray-900 border border-orange-500/40 shadow-inner">
+              <span class="text-[10px] font-bold text-orange-400 tracking-widest">OVR</span>
+              <span id="ui-ovr" class="text-2xl font-black text-white tabular-nums leading-none mt-0.5">62</span>
+            </div>
+          </div>
+
+          <!-- 컨디션 / 감독 신뢰도 / 인기도 바 -->
+          <div class="mt-4 space-y-2.5 pt-4 border-t border-gray-800">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-gray-400 font-semibold">⚡ 체력 / 컨디션</span>
+                <span id="ui-stamina-text" class="font-bold text-emerald-400 tabular-nums">100%</span>
+              </div>
+              <div class="w-full h-2 bg-gray-800 rounded-full overflow-hidden">
+                <div id="ui-stamina-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 100%"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-gray-400 font-semibold">📋 감독 신뢰도 (출전시간)</span>
+                <span id="ui-trust-text" class="font-bold text-sky-400 tabular-nums">25% (벤치)</span>
+              </div>
+              <div class="w-full h-2 bg-gray-800 rounded-full overflow-hidden">
+                <div id="ui-trust-bar" class="h-full bg-sky-500 rounded-full transition-all duration-300" style="width: 25%"></div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <div class="bg-gray-900/80 rounded-xl p-2.5 border border-gray-800">
+                <div class="text-[11px] text-gray-400">🔥 팬 인기도</div>
+                <div id="ui-fame" class="text-sm font-extrabold text-amber-400 tabular-nums mt-0.5">120</div>
+              </div>
+              <div class="bg-gray-900/80 rounded-xl p-2.5 border border-gray-800">
+                <div class="text-[11px] text-gray-400">💰 보유 자산</div>
+                <div id="ui-money" class="text-sm font-extrabold text-emerald-400 tabular-nums mt-0.5">$0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 육각형 레이더 차트 & 세부 능력치 -->
+        <div class="tactical-card rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-bold text-gray-300 uppercase tracking-wider">📊 전술 스카우팅 레이더</h3>
+            <span id="ui-salary-tag" class="text-[11px] font-semibold text-gray-400">연봉: 무급</span>
+          </div>
+
+          <!-- 레이더 차트 Canvas -->
+          <div class="w-full flex justify-center my-1">
+            <canvas id="radar-canvas" class="max-w-[250px] w-full aspect-square"></canvas>
+          </div>
+
+          <!-- 6대 핵심 능력치 리스트 -->
+          <div id="stats-list" class="grid grid-cols-2 gap-2 mt-2">
+            <!-- JS로 렌더링 -->
+          </div>
+        </div>
+      </aside>
+
+      <!-- 우측 메인: 시즌 진행 전광판 + 액션/이벤트 패널 + 커리어 기록 탭 -->
+      <div class="lg:col-span-8 flex flex-col gap-4">
+
+        <!-- 시즌 전광판 배너 -->
+        <div class="tactical-card rounded-2xl p-4 sm:p-5 border-l-4 border-l-orange-500 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="ui-season-year" class="px-2.5 py-0.5 rounded-md bg-gray-800 text-orange-400 text-xs font-black tabular-nums">SEASON 1</span>
+              <span id="ui-league-badge" class="text-xs font-bold text-gray-300">고교 주말리그</span>
+            </div>
+            <h3 id="ui-phase-title" class="text-lg sm:text-xl font-black text-white mt-1">오프시즌 프리파라시옹</h3>
+          </div>
+
+          <div class="flex items-center gap-3 bg-gray-900/90 px-3.5 py-2 rounded-xl border border-gray-800">
+            <div class="text-center">
+              <div class="text-[10px] text-gray-400 font-bold">시즌 PPG</div>
+              <div id="ui-cur-ppg" class="text-sm font-black text-white tabular-nums">0.0</div>
+            </div>
+            <div class="w-px h-6 bg-gray-800"></div>
+            <div class="text-center">
+              <div class="text-[10px] text-gray-400 font-bold">RPG</div>
+              <div id="ui-cur-rpg" class="text-sm font-black text-white tabular-nums">0.0</div>
+            </div>
+            <div class="w-px h-6 bg-gray-800"></div>
+            <div class="text-center">
+              <div class="text-[10px] text-gray-400 font-bold">APG</div>
+              <div id="ui-cur-apg" class="text-sm font-black text-white tabular-nums">0.0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 인터랙티브 이벤트 & 훈련/경기 선택 카드 -->
+        <div id="action-panel" class="tactical-card rounded-2xl p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-3">
+            <span id="event-category-badge" class="px-2.5 py-1 rounded-lg bg-orange-500/15 text-orange-400 text-xs font-extrabold border border-orange-500/30">
+              🏀 훈련 및 일정 선택
+            </span>
+            <span id="event-hint" class="text-xs text-gray-400">행동을 선택해 커리어를 진행하세요</span>
+          </div>
+
+          <h4 id="event-title" class="text-lg sm:text-xl font-black text-white mb-2">
+            새 시즌을 앞두고 어떤 루틴에 집중할까요?
+          </h4>
+          <p id="event-desc" class="text-sm text-gray-300 leading-relaxed mb-5">
+            코치진이 당신의 성장 가능성을 주시하고 있습니다. 체력과 부상 위험도를 고려해 훈련 메뉴를 고르세요.
+          </p>
+
+          <!-- 선택지 버튼 리스트 -->
+          <div id="choices-container" class="space-y-2.5">
+            <!-- JS로 렌더링 -->
+          </div>
+        </div>
+
+        <!-- 하단 탭: 경기 중계 로그 / 통산 기록 & 트로피 -->
+        <div class="tactical-card rounded-2xl p-5 flex-1 flex flex-col">
+          <div class="flex items-center gap-2 border-b border-gray-800 pb-3 mb-4">
+            <button id="tab-btn-log" onclick="switchTab('log')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-orange-500 text-white transition">
+              📰 커리어 피드 & 중계 로그
+            </button>
+            <button id="tab-btn-stats" onclick="switchTab('stats')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-gray-800 text-gray-400 hover:text-white transition">
+              🏆 통산 박스스코어 & 트로피
+            </button>
+          </div>
+
+          <!-- 탭 1: 커리어 로그 -->
+          <div id="tab-content-log" class="space-y-2.5 max-h-[310px] overflow-y-auto pr-1">
+            <!-- 로그 아이템 JS 렌더링 -->
+          </div>
+
+          <!-- 탭 2: 통산 기록 및 트로피 -->
+          <div id="tab-content-stats" class="hidden space-y-4">
+            <!-- 수상 트로피 그리드 -->
+            <div>
+              <h5 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">명예의 전당 트로피 진열장</h5>
+              <div id="trophy-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <!-- JS 렌더링 -->
+              </div>
+            </div>
+
+            <!-- 시즌별 기록 테이블 -->
+            <div>
+              <h5 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">시즌별 커리어 스탯 (NBA / 프로 통산)</h5>
+              <div class="overflow-x-auto rounded-xl border border-gray-800">
+                <table class="w-full text-left text-xs tabular-nums">
+                  <thead class="bg-gray-900 text-gray-400 border-b border-gray-800">
+                    <tr>
+                      <th class="py-2.5 px-3">시즌/나이</th>
+                      <th class="py-2.5 px-3">소속팀</th>
+                      <th class="py-2.5 px-3">OVR</th>
+                      <th class="py-2.5 px-3">PPG</th>
+                      <th class="py-2.5 px-3">RPG</th>
+                      <th class="py-2.5 px-3">APG</th>
+                      <th class="py-2.5 px-3">주요 성과</th>
+                    </tr>
+                  </thead>
+                  <tbody id="career-table-body" class="divide-y divide-gray-800/70 text-gray-200">
+                    <!-- JS 렌더링 -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 3. 은퇴 / 명예의 전당 엔딩 화면 -->
+    <section id="ending-screen" class="hidden max-w-3xl mx-auto">
+      <div class="tactical-card rounded-2xl p-6 sm:p-8 border border-amber-500/40 relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-b from-amber-500/10 via-transparent to-transparent pointer-events-none"></div>
+        <div class="text-center relative z-10">
+          <span class="inline-block px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-black tracking-widest border border-amber-500/40 mb-2">
+            CAREER LEGACY SUMMARY
+          </span>
+          <h2 id="end-title" class="font-display text-3xl sm:text-4xl text-white">영구결번의 전설, 코트를 떠나다</h2>
+          <p id="end-subtitle" class="text-sm text-gray-300 mt-1"></p>
+
+          <!-- 최종 등급 배지 -->
+          <div class="my-6 inline-flex flex-col items-center px-8 py-4 rounded-2xl bg-gray-900/90 border border-amber-500/50 shadow-xl">
+            <span class="text-xs font-bold text-gray-400">역대 위상 등급 (GOAT TIER)</span>
+            <span id="end-tier" class="font-display text-3xl text-amber-400 mt-1">HALL OF FAME (명예의 전당)</span>
+          </div>
+
+          <!-- 통산 평균 스탯 -->
+          <div id="end-career-averages" class="grid grid-cols-3 sm:grid-cols-6 gap-2.5 text-center mb-6">
+            <!-- JS 렌더링 -->
+          </div>
+
+          <!-- 획득 트로피 요약 -->
+          <div id="end-trophies" class="bg-gray-900/80 rounded-xl p-4 border border-gray-800 text-left mb-6">
+            <!-- JS 렌더링 -->
+          </div>
+
+          <button onclick="resetCareerConfirmed()" class="btn-hoop px-8 py-3.5 rounded-xl font-bold text-white text-base">
+            🔄 새로운 농구 인생 시작하기
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 새 커리어 확인 모달 (confirm() 대체) -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="tactical-card rounded-2xl max-w-sm w-full p-6 border border-gray-700">
+      <h3 class="text-lg font-black text-white">새 커리어를 시작할까요?</h3>
+      <p class="text-sm text-gray-300 mt-2">현재 진행 중인 선수 데이터는 초기화됩니다. 계속하시겠습니까?</p>
+      <div class="flex justify-end gap-2.5 mt-5">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-gray-800 hover:bg-gray-700 text-xs font-bold text-gray-300">취소</button>
+        <button onclick="resetCareerConfirmed()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-xs font-bold text-white">초기화 후 시작</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. 게임 데이터 & 상수 정의
+    // ==========================================
+    const POSITIONS = [
+      {
+        id: 'PG',
+        name: '포인트 가드',
+        short: 'PG',
+        desc: '코트 위의 야전사령관. 패스/시야와 3점 슈팅 비중이 높습니다.',
+        weights: { shooting: 0.22, finishing: 0.14, playmaking: 0.28, defense: 0.10, athleticism: 0.12, bbiq: 0.14 },
+        base: { shooting: 63, finishing: 58, playmaking: 66, defense: 54, athleticism: 62, bbiq: 64 }
+      },
+      {
+        id: 'SG',
+        name: '슈팅 가드',
+        short: 'SG',
+        desc: '득점 기계 에이스. 외곽 슈팅과 돌파 마무리 능력이 핵심입니다.',
+        weights: { shooting: 0.28, finishing: 0.22, playmaking: 0.14, defense: 0.12, athleticism: 0.14, bbiq: 0.10 },
+        base: { shooting: 66, finishing: 63, playmaking: 58, defense: 56, athleticism: 64, bbiq: 58 }
+      },
+      {
+        id: 'SF',
+        name: '스몰 포워드',
+        short: 'SF',
+        desc: '공수겸장 올라운더. 모든 능력치가 균형 있게 반영됩니다.',
+        weights: { shooting: 0.20, finishing: 0.20, playmaking: 0.15, defense: 0.18, athleticism: 0.17, bbiq: 0.10 },
+        base: { shooting: 61, finishing: 62, playmaking: 59, defense: 61, athleticism: 64, bbiq: 59 }
+      },
+      {
+        id: 'PF',
+        name: '파워 포워드',
+        short: 'PF',
+        desc: '골밑의 투사. 골밑 마무리, 수비/리바운드, 운동능력이 중요합니다.',
+        weights: { shooting: 0.14, finishing: 0.24, playmaking: 0.10, defense: 0.24, athleticism: 0.18, bbiq: 0.10 },
+        base: { shooting: 56, finishing: 64, playmaking: 54, defense: 65, athleticism: 63, bbiq: 58 }
+      },
+      {
+        id: 'C',
+        name: '센터',
+        short: 'C',
+        desc: '페인트존의 지배자. 림 프로텍팅과 리바운드, 골밑 장악력이 압도적입니다.',
+        weights: { shooting: 0.08, finishing: 0.26, playmaking: 0.10, defense: 0.30, athleticism: 0.16, bbiq: 0.10 },
+        base: { shooting: 50, finishing: 66, playmaking: 53, defense: 68, athleticism: 61, bbiq: 59 }
+      }
+    ];
+
+    const ARCHETYPES = [
+      {
+        id: 'sharpshooter',
+        name: '딥쓰리 스나이퍼 (3PT Specialist)',
+        desc: '하프라인 근처에서도 림을 가르는 초장거리 슈터',
+        bonus: { shooting: 6, bbiq: 2, defense: -2 }
+      },
+      {
+        id: 'slasher',
+        name: '림 어태커 (Explosive Slasher)',
+        desc: '폭발적인 첫 스텝과 인유어페이스 덩크로 수비를 찢는 돌파형',
+        bonus: { finishing: 5, athleticism: 5, shooting: -3 }
+      },
+      {
+        id: 'playmaker',
+        name: '코트 마에스트로 (Floor General)',
+        desc: '노룩 패스와 픽앤롤 조율로 동료들을 살리는 천재 사령관',
+        bonus: { playmaking: 6, bbiq: 4, finishing: -2 }
+      },
+      {
+        id: 'twoway',
+        name: '투웨이 락다운 (Two-Way Lockdown)',
+        desc: '상대 에이스를 질식 수비로 묶고 속공까지 마무리하는 공수겸장',
+        bonus: { defense: 6, athleticism: 3, playmaking: -2 }
+      }
+    ];
+
+    const NBA_TEAMS = [
+      { name: '로스앤젤레스 레이크스', market: '빅마켓', prestige: 90, strength: 84 },
+      { name: '보스턴 셀틱스', market: '빅마켓', prestige: 92, strength: 88 },
+      { name: '골든스테이트 워리어스', market: '빅마켓', prestige: 89, strength: 83 },
+      { name: '덴버 너게츠', market: '미드마켓', prestige: 85, strength: 87 },
+      { name: '마이애미 히트', market: '빅마켓', prestige: 84, strength: 81 },
+      { name: '시카고 불스', market: '빅마켓', prestige: 83, strength: 77 },
+      { name: '댈러스 매버릭스', market: '미드마켓', prestige: 84, strength: 85 },
+      { name: '오클라호마시티 썬더', market: '스몰마켓', prestige: 82, strength: 86 },
+      { name: '뉴욕 닉스', market: '빅마켓', prestige: 88, strength: 84 },
+      { name: '디트로이트 피스톤스', market: '스몰마켓', prestige: 72, strength: 72 }
+    ];
+
+    const RANDOM_NAMES = ['강태풍', '서진우', '한도윤', '차현성', '윤재혁', '백시우', '이준호', '권민재', '최우빈', '정하늘'];
+
+    const STAT_LABELS = {
+      shooting: { label: '슈팅', color: 'text-orange-400', bar: 'bg-orange-500' },
+      finishing: { label: '돌파/마무리', color: 'text-rose-400', bar: 'bg-rose-500' },
+      playmaking: { label: '패스/시야', color: 'text-sky-400', bar: 'bg-sky-500' },
+      defense: { label: '수비/리바운드', color: 'text-emerald-400', bar: 'bg-emerald-500' },
+      athleticism: { label: '운동능력', color: 'text-amber-400', bar: 'bg-amber-500' },
+      bbiq: { label: '농구 IQ', color: 'text-purple-400', bar: 'bg-purple-500' }
+    };
+
+    // 시즌 페이즈 정의
+    const PHASES = [
+      { id: 'offseason', name: '오프시즌 집중 훈련', badge: 'OFF-SEASON' },
+      { id: 'early_season', name: '정규시즌 전반기', badge: 'REGULAR SEASON I' },
+      { id: 'allstar_trade', name: '올스타 브레이크 & 트레이드 데드라인', badge: 'ALL-STAR WEEKEND' },
+      { id: 'late_season', name: '정규시즌 후반기 스퍼트', badge: 'REGULAR SEASON II' },
+      { id: 'playoffs', name: '플레이오프 & 파이널', badge: 'POST-SEASON' }
+    ];
+
+    // 클러치 매치 시나리오 풀
+    const CLUTCH_SCENARIOS = [
+      {
+        title: '🔥 [클러치 타임] 4쿼터 종료 4.2초 전, 2점 뒤진 상황!',
+        desc: '작전타임 후 인바운드 패스가 당신에게 향합니다. 상대 수비수 두 명이 하프라인 부근부터 더블팀 압박을 가합니다!',
+        choices: [
+          {
+            text: '스텝백 딥쓰리 3점슛으로 역전 버저비터를 노린다',
+            stat: 'shooting',
+            difficulty: 72,
+            successMsg: '림을 깨끗하게 가르는 역전 버저비터 3점포! 경기장이 떠나갈 듯한 함성이 터집니다!',
+            failMsg: '수비수 손끝에 스친 슛이 백보드를 맞고 튕겨 나옵니다. 아쉽게 한 끗 차이 패배!',
+            reward: { ppg: 2.2, fame: 180, trust: 8 }
+          },
+          {
+            text: '더블팀 사이를 찢는 폭발적인 돌파 후 레이업/덩크를 시도한다',
+            stat: 'finishing',
+            difficulty: 68,
+            successMsg: '수비수 두 명 사이를 유로스텝으로 빠져나가며 동점 레이업과 함께 앤드원(추가 자유투)까지 얻어냅니다!',
+            failMsg: '골밑 림 프로텍터의 블록슛에 막히며 공격 제한 시간이 종료됩니다.',
+            reward: { ppg: 1.8, fame: 140, trust: 7 }
+          },
+          {
+            text: '더블팀이 몰린 틈을 타 코너에 노마크로 비어있는 동료에게 노룩 패스를 찔러준다',
+            stat: 'playmaking',
+            difficulty: 64,
+            successMsg: '완벽한 시야! 당신의 자석 같은 패스를 받은 동료가 코너 3점슛을 꽂아 넣으며 극적인 승리를 거둡니다!',
+            failMsg: '패스 경로를 읽은 상대 수비수에게 스틸을 허용하며 경기가 끝납니다.',
+            reward: { apg: 1.6, fame: 120, trust: 10 }
+          }
+        ]
+      },
+      {
+        title: '🛡️ [수비 승부처] 연장전 종료 8초 전, 1점 차 리드 중!',
+        desc: '상대 팀 에이스가 아이솔레이션 공격을 준비합니다. 이 수비 한 번만 막아내면 값진 승리를 챙길 수 있습니다.',
+        choices: [
+          {
+            text: '상대 에이스의 드리블 타이밍을 읽고 과감하게 스틸을 노린다',
+            stat: 'defense',
+            difficulty: 70,
+            successMsg: '크로스오버 순간을 정확히 낚아챘습니다! 단독 속공 덩크로 승부에 쐐기를 박습니다!',
+            failMsg: '스틸 시도가 빗나가며 파울 휘슬이 울립니다. 자유투 두 개를 허용하며 역전패합니다.',
+            reward: { rpg: 1.2, fame: 150, trust: 8 }
+          },
+          {
+            text: '패스 경로와 스크린 각도를 미리 예측해 팀 수비 로테이션을 지휘한다',
+            stat: 'bbiq',
+            difficulty: 65,
+            successMsg: '완벽한 스위치 수비 지시! 상대는 24초 바이얼레이션에 걸리며 슛조차 쏘지 못했습니다!',
+            failMsg: '스크린에 걸린 동료와의 호흡이 어긋나며 오픈 미드레인지 슛을 허용했습니다.',
+            reward: { apg: 0.8, rpg: 0.8, fame: 110, trust: 9 }
+          },
+          {
+            text: '압도적인 탄력과 스피드로 끝까지 따라붙어 체이스다운 블록을 시도한다',
+            stat: 'athleticism',
+            difficulty: 69,
+            successMsg: '엄청난 체공력으로 날아올라 상대의 레이업을 백보드에 꽂아버리는 슈퍼 블록!',
+            failMsg: '점프 타이밍이 반 박자 늦어 골텐딩 판정을 받으며 아쉬운 역전을 허용합니다.',
+            reward: { rpg: 1.5, fame: 170, trust: 7 }
+          }
+        ]
+      },
+      {
+        title: '⚡ [빅매치 쇼다운] 전국 생중계 라이벌전, 3쿼터 추격의 흐름!',
+        desc: '상대 팀 홈 관중의 야유 속에서 점수 차가 12점까지 벌어졌습니다. 분위기를 반전시킬 한 방이 필요합니다.',
+        choices: [
+          {
+            text: '연속 3점포로 상대 수비 진영을 강제로 끌어낸다',
+            stat: 'shooting',
+            difficulty: 67,
+            successMsg: '백투백 3점슛 폭발! 순식간에 점수 차를 한 자릿수로 좁히며 상대 작전타임을 끌어냅니다!',
+            failMsg: '무리한 외곽 슛이 연달아 림을 외면하며 오히려 속공 실점의 빌미를 제공했습니다.',
+            reward: { ppg: 2.0, fame: 130, trust: 6 }
+          },
+          {
+            text: '강력한 인유어페이스 덩크로 상대 기세를 꺾어버린다',
+            stat: 'athleticism',
+            difficulty: 66,
+            successMsg: '상대 센터를 앞에 두고 찍어 내린 포스터라이저 덩크! 벤치와 원정 팬들이 열광합니다!',
+            failMsg: '공중 충돌 후 밸런스를 잃으며 덩크가 림을 맞고 튕겨 나옵니다.',
+            reward: { ppg: 1.5, fame: 200, trust: 6 }
+          },
+          {
+            text: '템포를 조절하며 하이-로우 게임과 픽앤롤로 착실히 추격한다',
+            stat: 'bbiq',
+            difficulty: 62,
+            successMsg: '노련한 경기 운영으로 상대 팀 파울 트러블을 유도하며 3쿼터 종료 전 동점을 만듭니다!',
+            failMsg: '느린 템포 공격이 상대 지역방어에 막히며 득점 가뭄에 시달립니다.',
+            reward: { apg: 1.4, ppg: 1.0, fame: 100, trust: 9 }
+          }
+        ]
+      }
+    ];
+
+    // ==========================================
+    // 2. 게임 상태 (State)
+    // ==========================================
+    let selectedPos = 'PG';
+    let selectedArch = 'playmaker';
+
+    let state = null;
+
+    function createInitialState(name, posId, archId) {
+      const pos = POSITIONS.find(p => p.id === posId);
+      const arch = ARCHETYPES.find(a => a.id === archId);
+
+      const stats = { ...pos.base };
+      for (const [k, v] of Object.entries(arch.bonus)) {
+        stats[k] = clamp(stats[k] + v, 40, 99);
+      }
+
+      return {
+        name,
+        posId,
+        archId,
+        age: 18,
+        season: 1,
+        phaseIdx: 0,
+        league: '고교 농구부',
+        team: '한국고 농구부 (벤치 멤버)',
+        teamStrength: 65,
+        isPro: false,
+        draftPick: null,
+        salary: 0, // 만 달러 단위
+        contractYears: 0,
+        money: 0,
+        fame: 100,
+        stamina: 100,
+        trust: 25,
+        stats,
+        currentSeasonStats: {
+          games: 0,
+          pts: 0,
+          reb: 0,
+          ast: 0,
+          allStar: false
+        },
+        careerHistory: [],
+        trophies: {
+          rings: 0,
+          fmvp: 0,
+          mvp: 0,
+          allStar: 0,
+          roty: 0,
+          dpoy: 0
+        },
+        logs: [],
+        retired: false
+      };
+    }
+
+    // ==========================================
+    // 3. 유틸리티 & 계산 함수
+    // ==========================================
+    function clamp(val, min, max) {
+      return Math.max(min, Math.min(max, val));
+    }
+
+    function calculateOVR(stats, posId) {
+      const pos = POSITIONS.find(p => p.id === posId);
+      let weighted = 0;
+      for (const [key, weight] of Object.entries(pos.weights)) {
+        weighted += stats[key] * weight;
+      }
+      return Math.round(weighted);
+    }
+
+    function formatMoney(inTenThousands) {
+      if (inTenThousands === 0) return '$0';
+      if (inTenThousands >= 10000) {
+        return `$${(inTenThousands / 10000).toFixed(2)}억`;
+      }
+      return `$${inTenThousands.toLocaleString()}만`;
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        info: 'bg-gray-900 border-orange-500/60 text-white',
+        success: 'bg-emerald-950 border-emerald-500/60 text-emerald-200',
+        warn: 'bg-amber-950 border-amber-500/60 text-amber-200'
+      };
+      el.className = `px-4 py-2.5 rounded-xl border shadow-xl text-xs font-bold transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 2400);
+    }
+
+    function addLog(text, badge = 'NEWS', badgeColor = 'text-orange-400 bg-orange-500/15') {
+      state.logs.unshift({
+        season: state.season,
+        age: state.age,
+        badge,
+        badgeColor,
+        text
+      });
+      if (state.logs.length > 50) state.logs.pop();
+    }
+
+    // ==========================================
+    // 4. 셋업 화면 초기화
+    // ==========================================
+    function initSetupUI() {
+      const posGrid = document.getElementById('position-grid');
+      posGrid.innerHTML = POSITIONS.map(p => `
+        <button type="button" onclick="selectPosition('${p.id}')" id="pos-btn-${p.id}"
+          class="py-3 px-2 rounded-xl border text-center transition ${selectedPos === p.id ? 'bg-orange-500/20 border-orange-500 text-white' : 'bg-gray-900/80 border-gray-800 text-gray-400 hover:border-gray-600'}">
+          <div class="text-sm font-black">${p.short}</div>
+          <div class="text-[10px] mt-0.5 truncate">${p.name}</div>
+        </button>
+      `).join('');
+
+      const activePos = POSITIONS.find(p => p.id === selectedPos);
+      document.getElementById('position-desc').textContent = `💡 ${activePos.name}: ${activePos.desc}`;
+
+      const archGrid = document.getElementById('archetype-grid');
+      archGrid.innerHTML = ARCHETYPES.map(a => `
+        <button type="button" onclick="selectArchetype('${a.id}')" id="arch-btn-${a.id}"
+          class="p-3.5 rounded-xl border text-left transition ${selectedArch === a.id ? 'bg-orange-500/15 border-orange-500 text-white' : 'bg-gray-900/80 border-gray-800 text-gray-400 hover:border-gray-600'}">
+          <div class="text-xs font-extrabold ${selectedArch === a.id ? 'text-orange-400' : 'text-gray-200'}">${a.name}</div>
+          <div class="text-[11px] text-gray-400 mt-1 leading-snug">${a.desc}</div>
+        </button>
+      `).join('');
+
+      // 저장된 게임 확인
+      if (localStorage.getItem('goat_road_basketball_save')) {
+        document.getElementById('btn-load-save').classList.remove('hidden');
+      }
+    }
+
+    function selectPosition(id) {
+      selectedPos = id;
+      initSetupUI();
+    }
+
+    function selectArchetype(id) {
+      selectedArch = id;
+      initSetupUI();
+    }
+
+    function randomizeName() {
+      const pick = RANDOM_NAMES[Math.floor(Math.random() * RANDOM_NAMES.length)];
+      document.getElementById('input-name').value = pick;
+    }
+
+    // ==========================================
+    // 5. 게임 시작 / 저장 / 불러오기
+    // ==========================================
+    function startNewCareer() {
+      const rawName = document.getElementById('input-name').value.trim();
+      const playerName = rawName || '강태풍';
+
+      state = createInitialState(playerName, selectedPos, selectedArch);
+      addLog(`${state.age}세 ${state.name}, ${state.team}에서 코트 위 첫 발을 내딛다!`, 'START', 'text-emerald-400 bg-emerald-500/15');
+
+      document.getElementById('setup-screen').classList.add('hidden');
+      document.getElementById('ending-screen').classList.add('hidden');
+      document.getElementById('game-screen').classList.remove('hidden');
+      document.getElementById('header-controls').classList.remove('hidden');
+
+      saveGame(false);
+      renderAll();
+    }
+
+    function saveGame(notify = true) {
+      if (!state) return;
+      try {
+        localStorage.setItem('goat_road_basketball_save', JSON.stringify(state));
+        if (notify) showToast('커리어 데이터가 저장되었습니다.', 'success');
+      } catch (e) {
+        if (notify) showToast('저장에 실패했습니다.', 'warn');
+      }
+    }
+
+    function loadGame() {
+      try {
+        const raw = localStorage.getItem('goat_road_basketball_save');
+        if (!raw) return;
+        state = JSON.parse(raw);
+        document.getElementById('setup-screen').classList.add('hidden');
+        document.getElementById('header-controls').classList.remove('hidden');
+
+        if (state.retired) {
+          showEndingScreen();
+        } else {
+          document.getElementById('game-screen').classList.remove('hidden');
+          renderAll();
+        }
+        showToast(`${state.name} 선수의 커리어를 불러왔습니다!`, 'success');
+      } catch (e) {
+        showToast('저장 데이터를 불러오는 중 오류가 발생했습니다.', 'warn');
+      }
+    }
+
+    function openResetModal() {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+
+    function resetCareerConfirmed() {
+      closeResetModal();
+      localStorage.removeItem('goat_road_basketball_save');
+      state = null;
+      document.getElementById('game-screen').classList.add('hidden');
+      document.getElementById('ending-screen').classList.add('hidden');
+      document.getElementById('header-controls').classList.add('hidden');
+      document.getElementById('setup-screen').classList.remove('hidden');
+      document.getElementById('btn-load-save').classList.add('hidden');
+      initSetupUI();
+    }
+
+    // ==========================================
+    // 6. 육각형 레이더 차트 그리기 (Canvas)
+    // ==========================================
+    function drawRadarChart() {
+      const canvas = document.getElementById('radar-canvas');
+      if (!canvas || !state) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const size = rect.width || 240;
+      canvas.width = size * dpr;
+      canvas.height = size * dpr;
+
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, size, size);
+
+      const cx = size / 2;
+      const cy = size / 2;
+      const radius = size * 0.34;
+      const keys = ['shooting', 'finishing', 'playmaking', 'defense', 'athleticism', 'bbiq'];
+      const labels = ['슈팅', '돌파', '패스', '수비', '운동', 'IQ'];
+      const count = keys.length;
+
+      // 배경 육각형 그리드 (4단계)
+      for (let level = 1; level <= 4; level++) {
+        const r = (radius / 4) * level;
+        ctx.beginPath();
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count - Math.PI / 2;
+          const x = cx + r * Math.cos(angle);
+          const y = cy + r * Math.sin(angle);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.strokeStyle = level === 4 ? 'rgba(249, 115, 22, 0.35)' : 'rgba(255, 255, 255, 0.08)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      // 방사형 축선 및 라벨
+      ctx.font = '700 11px "Noto Sans KR", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count - Math.PI / 2;
+        const x = cx + radius * Math.cos(angle);
+        const y = cy + radius * Math.sin(angle);
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(x, y);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.stroke();
+
+        const lx = cx + (radius + 22) * Math.cos(angle);
+        const ly = cy + (radius + 22) * Math.sin(angle);
+        ctx.fillStyle = '#d1d5db';
+        ctx.fillText(labels[i], lx, ly);
+      }
+
+      // 선수 능력치 폴리곤
+      ctx.beginPath();
+      for (let i = 0; i < count; i++) {
+        const val = state.stats[keys[i]];
+        // 35~99 스케일 매핑
+        const norm = clamp((val - 35) / 64, 0.1, 1);
+        const r = radius * norm;
+        const angle = (Math.PI * 2 * i) / count - Math.PI / 2;
+        const x = cx + r * Math.cos(angle);
+        const y = cy + r * Math.sin(angle);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(249, 115, 22, 0.28)';
+      ctx.fill();
+      ctx.strokeStyle = '#f97316';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // 꼭짓점 포인트
+      for (let i = 0; i < count; i++) {
+        const val = state.stats[keys[i]];
+        const norm = clamp((val - 35) / 64, 0.1, 1);
+        const r = radius * norm;
+        const angle = (Math.PI * 2 * i) / count - Math.PI / 2;
+        const x = cx + r * Math.cos(angle);
+        const y = cy + r * Math.sin(angle);
+
+        ctx.beginPath();
+        ctx.arc(x, y, 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fill();
+      }
+    }
+
+    // ==========================================
+    // 7. 시즌 시뮬레이션 & 이벤트 엔진
+    // ==========================================
+    function simulateGames(gameCount, boost = {}) {
+      const ovr = calculateOVR(state.stats, state.posId);
+      const trustFactor = 0.45 + (state.trust / 100) * 0.75; // 출전시간 비중
+      const staminaFactor = 0.7 + (state.stamina / 100) * 0.35;
+
+      // 포지션별 기본 스탯 계수
+      const posMult = {
+        PG: { pts: 1.0, reb: 0.45, ast: 1.35 },
+        SG: { pts: 1.18, reb: 0.5, ast: 0.85 },
+        SF: { pts: 1.08, reb: 0.75, ast: 0.8 },
+        PF: { pts: 0.98, reb: 1.15, ast: 0.55 },
+        C:  { pts: 0.95, reb: 1.35, ast: 0.5 }
+      }[state.posId];
+
+      const offRating = (state.stats.shooting * 0.45 + state.stats.finishing * 0.4 + state.stats.bbiq * 0.15);
+      const rebRating = (state.stats.defense * 0.65 + state.stats.athleticism * 0.35);
+      const astRating = (state.stats.playmaking * 0.7 + state.stats.bbiq * 0.3);
+
+      const basePpg = Math.max(2.5, ((offRating - 42) * 0.62) * posMult.pts * trustFactor * staminaFactor) + (boost.ppg || 0);
+      const baseRpg = Math.max(1.0, ((rebRating - 42) * 0.28) * posMult.reb * trustFactor * staminaFactor) + (boost.rpg || 0);
+      const baseApg = Math.max(0.5, ((astRating - 42) * 0.25) * posMult.ast * trustFactor * staminaFactor) + (boost.apg || 0);
+
+      const cs = state.currentSeasonStats;
+      const prevTotalGames = cs.games;
+      cs.games += gameCount;
+
+      cs.pts = ((cs.pts * prevTotalGames) + (basePpg * gameCount)) / cs.games;
+      cs.reb = ((cs.reb * prevTotalGames) + (baseRpg * gameCount)) / cs.games;
+      cs.ast = ((cs.ast * prevTotalGames) + (baseApg * gameCount)) / cs.games;
+
+      // 실전 경험을 통한 소폭 자연 성장
+      if (state.age <= 27 && state.trust >= 45) {
+        const keys = Object.keys(state.stats);
+        const randKey = keys[Math.floor(Math.random() * keys.length)];
+        state.stats[randKey] = clamp(state.stats[randKey] + 1, 40, 99);
+      }
+    }
+
+    function generatePhaseTurn() {
+      const phase = PHASES[state.phaseIdx];
+      const ovr = calculateOVR(state.stats, state.posId);
+
+      // 특별 이벤트 1: 19세 오프시즌 -> NBA 신인 드래프트
+      if (state.age === 19 && state.phaseIdx === 0 && !state.isPro) {
+        return renderDraftEvent();
+      }
+
+      // 특별 이벤트 2: 계약 만료 시 FA/재계약 협상
+      if (state.isPro && state.phaseIdx === 0 && state.contractYears <= 0) {
+        return renderContractEvent();
+      }
+
+      // 특별 이벤트 3: 35세 이상 은퇴 권유 선택지 포함
+      if (state.age >= 35 && state.phaseIdx === 0) {
+        return renderVeteranOffseasonEvent();
+      }
+
+      // 일반 페이즈별 루틴 + 클러치 이벤트
+      if (phase.id === 'offseason') {
+        renderOffseasonChoices();
+      } else if (phase.id === 'early_season') {
+        renderRegularSeasonChoices('전반기');
+      } else if (phase.id === 'allstar_trade') {
+        renderAllStarPhase();
+      } else if (phase.id === 'late_season') {
+        renderRegularSeasonChoices('후반기');
+      } else if (phase.id === 'playoffs') {
+        renderPlayoffsPhase();
+      }
+    }
+
+    function renderOffseasonChoices() {
+      const panel = document.getElementById('action-panel');
+      panel.classList.remove('clutch-pulse');
+      document.getElementById('event-category-badge').textContent = '🏋️ 오프시즌 스킬 트레이닝';
+      document.getElementById('event-hint').textContent = '능력치 집중 육성 시기';
+      document.getElementById('event-title').textContent = `${state.age}세 오프시즌: 비시즌 특훈 프로그램을 선택하세요`;
+      document.getElementById('event-desc').textContent = '비시즌 훈련은 다음 시즌의 퍼포먼스를 결정짓습니다. 체력을 관리하며 약점을 보완하거나 강점을 극대화하세요.';
+
+      const choices = [
+        {
+          title: '🎯 슈팅 폼 교정 & 1,000개 점프슛 루틴',
+          sub: '슈팅 +3~4, 농구 IQ +1 | 체력 -18',
+          action: () => {
+            applyTraining({ shooting: randInt(3, 4), bbiq: 1 }, -18, 4, '비시즌 지옥의 슈팅 훈련으로 릴리즈 속도가 한층 빨라졌습니다!');
+            advancePhase();
+          }
+        },
+        {
+          title: '💪 코어 웨이트 & 폭발력 피지컬 트레이닝',
+          sub: '운동능력 +3~4, 돌파/마무리 +2 | 체력 -22',
+          action: () => {
+            applyTraining({ athleticism: randInt(3, 4), finishing: 2 }, -22, 4, '벌크업과 탄력 훈련을 완벽히 소화해 몸싸움에서 밀리지 않게 되었습니다!');
+            advancePhase();
+          }
+        },
+        {
+          title: '🛡️ 전술 비디오 분석 & 수비 스텝 특훈',
+          sub: '수비/리바운드 +3, 패스/시야 +2, 농구 IQ +2 | 체력 -15',
+          action: () => {
+            applyTraining({ defense: 3, playmaking: 2, bbiq: 2 }, -15, 6, '코치진과 함께 비디오 분석에 매진해 전술 이해도와 수비 로테이션이 급성장했습니다!');
+            advancePhase();
+          }
+        },
+        {
+          title: '🧘 맞춤형 재활 & 컨디션 완전 회복',
+          sub: '체력 +40 회복, 전 능력치 +1 | 부상 방지',
+          action: () => {
+            applyTraining({ shooting: 1, defense: 1 }, +40, 2, '최첨단 회복 프로그램으로 최상의 몸 상태를 만들었습니다.');
+            advancePhase();
+          }
+        }
+      ];
+
+      renderChoices(choices);
+    }
+
+    function renderRegularSeasonChoices(halfLabel) {
+      const panel = document.getElementById('action-panel');
+      // 45% 확률로 클러치 매치 미니게임 발생
+      if (Math.random() < 0.48) {
+        return renderClutchEvent(() => {
+          simulateGames(28);
+          advancePhase();
+        });
+      }
+
+      panel.classList.remove('clutch-pulse');
+      document.getElementById('event-category-badge').textContent = `🏀 정규시즌 ${halfLabel}`;
+      document.getElementById('event-hint').textContent = '팀 내 입지 및 컨디션 조절';
+      document.getElementById('event-title').textContent = `정규시즌 ${halfLabel} 일정이 진행 중입니다`;
+      document.getElementById('event-desc').textContent = `${state.team} 소속으로 치열한 순위 경쟁을 펼치고 있습니다. 이번 기간 동안 어떤 태도로 경기에 임할까요?`;
+
+      const choices = [
+        {
+          title: '🔥 코트 위 허슬 플레이 & 추가 야간 훈련',
+          sub: '감독 신뢰도 +10%, 주력 스탯 상승, 체력 -20 (체력 낮을 시 부상 위험)',
+          action: () => {
+            if (state.stamina < 25 && Math.random() < 0.45) {
+              state.stamina = clamp(state.stamina - 15, 5, 100);
+              state.trust = clamp(state.trust - 5, 10, 100);
+              addLog('무리한 일정 속에 발목 염좌 부상을 당해 몇 경기를 결장했습니다.', 'INJURY', 'text-red-400 bg-red-500/15');
+              showToast('⚠️ 피로 누적으로 경미한 부상을 입었습니다!', 'warn');
+              simulateGames(14);
+            } else {
+              const posKey = getPrimaryStatKey();
+              state.stats[posKey] = clamp(state.stats[posKey] + 2, 40, 99);
+              state.stamina = clamp(state.stamina - 20, 5, 100);
+              state.trust = clamp(state.trust + 10, 10, 100);
+              state.fame += 60;
+              simulateGames(28, { ppg: 1.5 });
+              addLog(`정규시즌 ${halfLabel}에서 몸을 사리지 않는 허슬 플레이로 코치진의 눈도장을 찍었습니다.`, 'HUSTLE', 'text-orange-400 bg-orange-500/15');
+            }
+            advancePhase();
+          }
+        },
+        {
+          title: '🤝 팀 플레이 위주 이타적 경기 운영',
+          sub: '패스/시야 +2, 농구 IQ +1, 감독 신뢰도 +8%, 체력 -10',
+          action: () => {
+            state.stats.playmaking = clamp(state.stats.playmaking + 2, 40, 99);
+            state.stats.bbiq = clamp(state.stats.bbiq + 1, 40, 99);
+            state.stamina = clamp(state.stamina - 10, 5, 100);
+            state.trust = clamp(state.trust + 8, 10, 100);
+            simulateGames(28, { apg: 1.2 });
+            addLog(`이타적인 볼 무브먼트로 팀 케미스트리를 끌어올렸습니다.`, 'TEAMWORK', 'text-sky-400 bg-sky-500/15');
+            advancePhase();
+          }
+        },
+        {
+          title: '📺 스폰서 광고 촬영 & 스포츠 미디어 인터뷰',
+          sub: '인기도 +250, 보너스 수익 획득, 감독 신뢰도 -3%, 체력 -8',
+          action: () => {
+            const bonus = state.isPro ? Math.round(state.fame * 0.25) + 50 : 10;
+            state.fame += 250;
+            state.money += bonus;
+            state.trust = clamp(state.trust - 3, 10, 100);
+            state.stamina = clamp(state.stamina - 8, 5, 100);
+            simulateGames(26);
+            addLog(`인기 토크쇼와 브랜드 화보 촬영으로 팬덤이 크게 확장되었습니다! (+${formatMoney(bonus)})`, 'MEDIA', 'text-amber-400 bg-amber-500/15');
+            advancePhase();
+          }
+        },
+        {
+          title: '❄️ 출전 시간 조절(로드 매니지먼트) & 마사지 휴식',
+          sub: '체력 +28 회복, 감독 신뢰도 -2%',
+          action: () => {
+            state.stamina = clamp(state.stamina + 28, 10, 100);
+            state.trust = clamp(state.trust - 2, 10, 100);
+            simulateGames(22);
+            addLog('체력 안배에 집중하며 후반 승부처를 대비했습니다.', 'REST', 'text-emerald-400 bg-emerald-500/15');
+            advancePhase();
+          }
+        }
+      ];
+
+      renderChoices(choices);
+    }
+
+    function renderAllStarPhase() {
+      const panel = document.getElementById('action-panel');
+      panel.classList.remove('clutch-pulse');
+      const ovr = calculateOVR(state.stats, state.posId);
+      const cs = state.currentSeasonStats;
+
+      // 프로 기준 올스타 선정 조건
+      const isSelectedAllStar = state.isPro && (ovr >= 82 || (cs.pts >= 19.5 && state.fame >= 800));
+
+      if (isSelectedAllStar && !cs.allStar) {
+        cs.allStar = true;
+        state.trophies.allStar += 1;
+        state.fame += 400;
+        addLog(`축하합니다! ${state.name} 선수가 생애 ${state.trophies.allStar}번째 NBA 올스타에 선정되었습니다!`, 'ALL-STAR', 'text-amber-300 bg-amber-500/20');
+        showToast('⭐ NBA 올스타 선정!', 'success');
+      }
+
+      document.getElementById('event-category-badge').textContent = '⭐ 올스타 위켄드 & 트레이드 데드라인';
+      document.getElementById('event-hint').textContent = '시즌 중반 전환점';
+      document.getElementById('event-title').textContent = isSelectedAllStar
+        ? '🌟 올스타전 본무대에 초청받았습니다!'
+        : '올스타 브레이크 기간을 어떻게 활용할까요?';
+      document.getElementById('event-desc').textContent = isSelectedAllStar
+        ? '전 세계 농구 팬들이 지켜보는 별들의 축제! 올스타전에서 화려한 퍼포먼스를 선보일 기회입니다.'
+        : '리그가 잠시 휴식기에 접어들었습니다. 개인 훈련이나 트레이드 요청 등 다음 행보를 결정하세요.';
+
+      const choices = [];
+
+      if (isSelectedAllStar) {
+        choices.push({
+          title: '🏆 올스타전 MVP를 노리며 화려한 쇼타임 플레이를 펼친다',
+          sub: '인기도 +500, 슈팅/운동능력 +1, 체력 -15',
+          action: () => {
+            state.fame += 500;
+            state.stats.shooting = clamp(state.stats.shooting + 1, 40, 99);
+            state.stats.athleticism = clamp(state.stats.athleticism + 1, 40, 99);
+            state.stamina = clamp(state.stamina - 15, 10, 100);
+            addLog('올스타전에서 앨리웁 덩크와 장거리 3점슛을 연달아 성공시키며 전 세계 팬들을 매료시켰습니다!', 'SHOWTIME', 'text-amber-400 bg-amber-500/15');
+            advancePhase();
+          }
+        });
+      }
+
+      choices.push({
+        title: '🎯 올스타 브레이크 미니 캠프 참가 (슈팅 & 볼핸들링)',
+        sub: '슈팅 +2, 패스/시야 +2, 체력 -12',
+        action: () => {
+          state.stats.shooting = clamp(state.stats.shooting + 2, 40, 99);
+          state.stats.playmaking = clamp(state.stats.playmaking + 2, 40, 99);
+          state.stamina = clamp(state.stamina - 12, 10, 100);
+          addLog('올스타 브레이크 기간 동안 레전드 코치와 개인 스킬 훈련을 진행했습니다.', 'TRAINING', 'text-orange-400 bg-orange-500/15');
+          advancePhase();
+        }
+      });
+
+      if (state.isPro) {
+        choices.push({
+          title: '🔄 에이전트를 통해 우승권 컨텐더 팀으로 트레이드를 요청한다',
+          sub: '강팀 이적 기회 (기존 팀 신뢰도 초기화)',
+          action: () => {
+            const strongTeams = NBA_TEAMS.filter(t => t.strength >= 84 && t.name !== state.team);
+            const target = strongTeams[Math.floor(Math.random() * strongTeams.length)];
+            if (ovr >= 78 || state.fame >= 1200) {
+              state.team = target.name;
+              state.teamStrength = target.strength;
+              state.trust = 55;
+              addLog(`[전격 트레이드] ${state.name} 선수가 우승 도전을 위해 ${target.name}로 이적했습니다!`, 'TRADE', 'text-purple-400 bg-purple-500/15');
+              showToast(`🔄 ${target.name}로 트레이드 완료!`, 'info');
+            } else {
+              state.trust = clamp(state.trust - 12, 10, 100);
+              addLog('트레이드 요청이 구단 프런트에 의해 거절되며 팀 내 입지가 좁아졌습니다.', 'RUMOR', 'text-red-400 bg-red-500/15');
+              showToast('트레이드 요청이 무산되었습니다.', 'warn');
+            }
+            advancePhase();
+          }
+        });
+      }
+
+      choices.push({
+        title: '🌴 가족과 함께 휴양지에서 완벽한 재충전',
+        sub: '체력 +35 회복',
+        action: () => {
+          state.stamina = clamp(state.stamina + 35, 10, 100);
+          addLog('달콤한 휴식을 취하며 후반기 스퍼트를 위한 에너지를 충전했습니다.', 'BREAK', 'text-emerald-400 bg-emerald-500/15');
+          advancePhase();
+        }
+      });
+
+      renderChoices(choices);
+    }
+
+    function renderPlayoffsPhase() {
+      const panel = document.getElementById('action-panel');
+      const ovr = calculateOVR(state.stats, state.posId);
+
+      // 고교 리그 시절 플레이오프
+      if (!state.isPro) {
+        panel.classList.remove('clutch-pulse');
+        document.getElementById('event-category-badge').textContent = '🏫 전국체전 및 고교 왕중왕전';
+        document.getElementById('event-hint').textContent = 'NBA 스카우트들이 관전 중!';
+        document.getElementById('event-title').textContent = '프로 스카우트들이 지켜보는 전국대회 결선 토너먼트!';
+        document.getElementById('event-desc').textContent = '관중석에 해외 리그 및 NBA 스카우트들이 자리했습니다. 당신의 가치를 증명할 마지막 쇼케이스입니다.';
+
+        renderChoices([
+          {
+            title: '🔥 모든 에너지를 쏟아부어 에이스 활약을 펼친다 (추천)',
+            sub: '스카우트 평가 급상승, 전 능력치 +1, 체력 -25',
+            action: () => {
+              for (const k of Object.keys(state.stats)) {
+                state.stats[k] = clamp(state.stats[k] + 1, 40, 99);
+              }
+              state.fame += 300;
+              state.trust = clamp(state.trust + 15, 10, 100);
+              state.stamina = clamp(state.stamina - 25, 10, 100);
+              simulateGames(8, { ppg: 4.5, apg: 1.5 });
+              addLog('고교 전국대회에서 눈부신 활약을 펼치며 드래프트 유망주 리스트에 이름을 올렸습니다!', 'SCOUTED', 'text-amber-400 bg-amber-500/15');
+              finishSeasonAndAdvanceYear();
+            }
+          },
+          {
+            title: '🧠 침착하게 팀 수비와 경기 조율에 집중한다',
+            sub: '농구 IQ +2, 수비 +2, 체력 -15',
+            action: () => {
+              state.stats.bbiq = clamp(state.stats.bbiq + 2, 40, 99);
+              state.stats.defense = clamp(state.stats.defense + 2, 40, 99);
+              state.fame += 180;
+              state.stamina = clamp(state.stamina - 15, 10, 100);
+              simulateGames(8, { rpg: 2.0, apg: 2.0 });
+              addLog('높은 농구 IQ와 수비 공헌도로 스카우트들에게 "즉시 전력감"이라는 호평을 받았습니다.', 'SCOUTED', 'text-sky-400 bg-sky-500/15');
+              finishSeasonAndAdvanceYear();
+            }
+          }
+        ]);
+        return;
+      }
+
+      // NBA 플레이오프 진출 판정
+      const teamPower = (state.teamStrength * 0.65) + (ovr * 0.35) + (state.trust * 0.08);
+      const madePlayoffs = teamPower >= 77;
+
+      if (!madePlayoffs) {
+        panel.classList.remove('clutch-pulse');
+        document.getElementById('event-category-badge').textContent = '📉 플레이오프 탈락';
+        document.getElementById('event-hint').textContent = '아쉬운 시즌 마무리';
+        document.getElementById('event-title').textContent = `${state.team}, 플레이오프 진출에 실패했습니다`;
+        document.getElementById('event-desc').textContent = '정규시즌 성적 부진으로 봄 농구 무대를 밟지 못했습니다. 이 아쉬움을 다음 시즌의 원동력으로 삼아야 합니다.';
+
+        renderChoices([
+          {
+            title: '😤 패배의 쓴맛을 삼키며 다음 시즌 복수를 다짐한다',
+            sub: '투지 발동 (농구 IQ +1, 주력 스탯 +1)',
+            action: () => {
+              const k = getPrimaryStatKey();
+              state.stats[k] = clamp(state.stats[k] + 1, 40, 99);
+              state.stats.bbiq = clamp(state.stats.bbiq + 1, 40, 99);
+              addLog(`${state.team}가 플레이오프 진출에 실패하며 일찍 시즌을 마감했습니다.`, 'SEASON END', 'text-gray-400 bg-gray-800');
+              finishSeasonAndAdvanceYear();
+            }
+          }
+        ]);
+        return;
+      }
+
+      // 플레이오프 진출 시 클러치 승부 후 파이널 결과 판정!
+      renderClutchEvent(() => {
+        resolveNBAPlayoffsAndAwards();
+        finishSeasonAndAdvanceYear();
+      }, true);
+    }
+
+    function resolveNBAPlayoffsAndAwards() {
+      const ovr = calculateOVR(state.stats, state.posId);
+      const cs = state.currentSeasonStats;
+      const championshipScore = (state.teamStrength * 0.5) + (ovr * 0.4) + (state.stamina * 0.1) + randInt(-8, 10);
+
+      let seasonHighlight = [];
+
+      // 신인왕 체크 (프로 1년차, age === 19)
+      if (state.age === 19 && (cs.pts >= 15 || ovr >= 76)) {
+        state.trophies.roty += 1;
+        state.fame += 500;
+        seasonHighlight.push('신인왕(ROTY)');
+        addLog(`🏆 ${state.name} 선수가 압도적인 활약으로 NBA 올해의 신인왕(ROTY)을 수상했습니다!`, 'AWARD', 'text-amber-300 bg-amber-500/20');
+      }
+
+      // 정규시즌 MVP 체크
+      if (ovr >= 88 && cs.pts >= 25.5 && Math.random() < 0.55) {
+        state.trophies.mvp += 1;
+        state.fame += 1000;
+        seasonHighlight.push('정규시즌 MVP');
+        addLog(`👑 만장일치에 가까운 득표로 ${state.name} 선수가 NBA 정규시즌 MVP에 등극했습니다!`, 'MVP', 'text-amber-300 bg-amber-500/20');
+      }
+
+      // DPOY 체크
+      if (state.stats.defense >= 90 && Math.random() < 0.45) {
+        state.trophies.dpoy += 1;
+        state.fame += 400;
+        seasonHighlight.push('올해의 수비수');
+        addLog(`🛡️ 철벽 림 프로텍팅과 대인 수비로 올해의 수비수(DPOY) 트로피를 거머쥐었습니다!`, 'DPOY', 'text-emerald-300 bg-emerald-500/20');
+      }
+
+      // NBA 파이널 우승 & 파이널 MVP 체크
+      if (championshipScore >= 85) {
+        state.trophies.rings += 1;
+        state.fame += 1200;
+        seasonHighlight.push('NBA 챔피언');
+        addLog(`💍 [NBA 파이널 우승] ${state.team}가 파이널 시리즈를 제패하며 래리 오브라이언 트로피를 들어 올렸습니다!`, 'CHAMPION', 'text-orange-300 bg-orange-500/25');
+
+        // 팀 내 1옵션급 활약 시 파이널 MVP 수상
+        if (ovr >= 83 && state.trust >= 70) {
+          state.trophies.fmvp += 1;
+          state.fame += 1500;
+          seasonHighlight.push('파이널 MVP');
+          addLog(`🏆🏆 [파이널 MVP] 시리즈 내내 클러치 지배력을 보여준 ${state.name} 선수가 영광의 파이널 MVP에 선정되었습니다!!`, 'FINALS MVP', 'text-amber-300 bg-amber-500/30');
+          showToast('🏆 축하합니다! 파이널 MVP를 수상했습니다!', 'success');
+        } else {
+          showToast('💍 NBA 파이널 우승 반지를 획득했습니다!', 'success');
+        }
+      } else if (championshipScore >= 79) {
+        seasonHighlight.push('컨퍼런스 파이널');
+        addLog(`컨퍼런스 파이널 7차전 혈투 끝에 아쉽게 파이널 문턱에서 고배를 마셨습니다.`, 'PLAYOFFS', 'text-sky-400 bg-sky-500/15');
+      } else {
+        seasonHighlight.push('플레이오프 1~2R');
+        addLog(`플레이오프 무대에서 값진 경험을 쌓았으나 상위 시드 팀의 벽을 넘지 못했습니다.`, 'PLAYOFFS', 'text-gray-300 bg-gray-800');
+      }
+
+      state.lastSeasonHighlight = seasonHighlight.join(', ') || '정규시즌 완주';
+    }
+
+    // 클러치 매치 이벤트 렌더링
+    function renderClutchEvent(onComplete, isPlayoff = false) {
+      const panel = document.getElementById('action-panel');
+      panel.classList.add('clutch-pulse');
+
+      const scenario = CLUTCH_SCENARIOS[Math.floor(Math.random() * CLUTCH_SCENARIOS.length)];
+      document.getElementById('event-category-badge').textContent = isPlayoff ? '🔥 플레이오프 승부처 클러치' : '⚡ 빅매치 클러치 타임';
+      document.getElementById('event-hint').textContent = '능력치에 따라 성공 확률 결정';
+      document.getElementById('event-title').textContent = scenario.title;
+      document.getElementById('event-desc').textContent = scenario.desc;
+
+      const choices = scenario.choices.map(c => {
+        const myStat = state.stats[c.stat];
+        const staminaBonus = (state.stamina - 60) * 0.2;
+        const prob = clamp(Math.round(50 + (myStat - c.difficulty) * 1.45 + staminaBonus), 18, 95);
+        const statName = STAT_LABELS[c.stat].label;
+
+        return {
+          title: c.text,
+          sub: `필요 능력치: [${statName} ${myStat}] · 예상 성공률: ${prob}%`,
+          action: () => {
+            panel.classList.remove('clutch-pulse');
+            const roll = Math.random() * 100;
+            state.stamina = clamp(state.stamina - 10, 5, 100);
+
+            if (roll <= prob) {
+              state.fame += c.reward.fame;
+              state.trust = clamp(state.trust + c.reward.trust, 10, 100);
+              state.stats[c.stat] = clamp(state.stats[c.stat] + 1, 40, 99);
+              simulateGames(4, c.reward);
+              addLog(`[클러치 성공] ${c.successMsg}`, 'CLUTCH WIN', 'text-emerald-400 bg-emerald-500/15');
+              showToast('🔥 클러치 플레이 성공! 관중이 열광합니다!', 'success');
+            } else {
+              state.trust = clamp(state.trust - 3, 10, 100);
+              simulateGames(4);
+              addLog(`[클러치 실패] ${c.failMsg}`, 'CLUTCH MISS', 'text-red-400 bg-red-500/15');
+              showToast('아쉽게 클러치 슛이 림을 외면했습니다.', 'warn');
+            }
+            onComplete();
+          }
+        };
+      });
+
+      renderChoices(choices);
+    }
+
+    // NBA 신인 드래프트 이벤트 (19세)
+    function renderDraftEvent() {
+      const ovr = calculateOVR(state.stats, state.posId);
+      document.getElementById('event-category-badge').textContent = '🎓 NBA 신인 드래프트 (NBA DRAFT)';
+      document.getElementById('event-hint').textContent = '운명의 드래프트 나이트';
+      document.getElementById('event-title').textContent = '세계 최고 무대, NBA 신인 드래프트가 개막했습니다!';
+      document.getElementById('event-desc').textContent = `당신의 현재 종합 능력치(OVR ${ovr})와 고교/쇼케이스 활약을 바탕으로 30개 구단 단장들이 지명 순번을 결정합니다.`;
+
+      let pickNum, salary, teamObj, draftMsg;
+      if (ovr >= 74) {
+        pickNum = randInt(1, 5);
+        salary = 950;
+        teamObj = NBA_TEAMS[Math.floor(Math.random() * NBA_TEAMS.length)];
+        draftMsg = `전체 ${pickNum}순위 로터리 픽으로 ${teamObj.name}에 전격 지명되었습니다!!`;
+      } else if (ovr >= 69) {
+        pickNum = randInt(10, 24);
+        salary = 420;
+        teamObj = NBA_TEAMS[Math.floor(Math.random() * NBA_TEAMS.length)];
+        draftMsg = `1라운드 ${pickNum}순위로 ${teamObj.name}의 부름을 받았습니다!`;
+      } else if (ovr >= 65) {
+        pickNum = randInt(31, 55);
+        salary = 180;
+        teamObj = NBA_TEAMS[Math.floor(Math.random() * NBA_TEAMS.length)];
+        draftMsg = `2라운드 ${pickNum}순위로 가까스로 ${teamObj.name}에 지명되었습니다.`;
+      } else {
+        pickNum = '언드래프티';
+        salary = 90;
+        teamObj = NBA_TEAMS[NBA_TEAMS.length - 1];
+        draftMsg = `드래프트에서 호명되지 못했으나, 서머리그 활약 끝에 ${teamObj.name}와 투웨이 계약을 맺었습니다!`;
+      }
+
+      renderChoices([
+        {
+          title: '🎤 단상 위로 올라가 구단 모자를 쓰고 악수를 나눈다',
+          sub: `${draftMsg} (연봉 ${formatMoney(salary)})`,
+          action: () => {
+            state.isPro = true;
+            state.league = 'NBA 프로 리그';
+            state.team = teamObj.name;
+            state.teamStrength = teamObj.strength;
+            state.draftPick = pickNum;
+            state.salary = salary;
+            state.contractYears = 3;
+            state.money += salary;
+            state.trust = typeof pickNum === 'number' && pickNum <= 14 ? 65 : 40;
+            state.fame += typeof pickNum === 'number' && pickNum <= 14 ? 800 : 300;
+
+            addLog(`[NBA 드래프트] ${draftMsg}`, 'DRAFT', 'text-amber-300 bg-amber-500/20');
+            showToast(`🏀 ${teamObj.name} 입단 완료!`, 'success');
+            advancePhase();
+          }
+        }
+      ]);
+    }
+
+    // FA / 재계약 협상 이벤트
+    function renderContractEvent() {
+      const ovr = calculateOVR(state.stats, state.posId);
+      const maxOffer = Math.max(150, Math.round((ovr - 60) * 145 + (state.fame * 0.15)));
+      const contenderTeams = NBA_TEAMS.filter(t => t.strength >= 84 && t.name !== state.team);
+      const contender = contenderTeams[Math.floor(Math.random() * contenderTeams.length)];
+
+      document.getElementById('event-category-badge').textContent = '✍️ FA 시장 & 연장 계약 협상';
+      document.getElementById('event-hint').textContent = '차기 행선지 결정';
+      document.getElementById('event-title').textContent = '계약 기간이 만료되었습니다. 새로운 계약을 선택하세요!';
+      document.getElementById('event-desc').textContent = `당신의 시장 가치(OVR ${ovr})에 여러 구단이 오퍼를 보냈습니다. 연봉과 우승 가능성 중 무엇을 택할까요?`;
+
+      const choices = [
+        {
+          title: `💰 현 소속팀(${state.team})과 초대형 맥스 재계약 (3년)`,
+          sub: `연봉 ${formatMoney(maxOffer)} · 감독 신뢰도 +10%`,
+          action: () => {
+            state.salary = maxOffer;
+            state.contractYears = 3;
+            state.money += maxOffer;
+            state.trust = clamp(state.trust + 10, 20, 100);
+            addLog(`${state.team}와 3년 연봉 ${formatMoney(maxOffer)}의 대형 재계약에 서명했습니다!`, 'CONTRACT', 'text-emerald-400 bg-emerald-500/15');
+            advancePhase();
+          }
+        },
+        {
+          title: `🏆 우승을 위해 강팀(${contender.name})으로 FA 이적 (2년)`,
+          sub: `연봉 ${formatMoney(Math.round(maxOffer * 0.82))} · 우승 전력 보강`,
+          action: () => {
+            state.team = contender.name;
+            state.teamStrength = contender.strength;
+            state.salary = Math.round(maxOffer * 0.82);
+            state.contractYears = 2;
+            state.money += state.salary;
+            state.trust = 65;
+            addLog(`우승 반지를 목표로 ${contender.name}와 FA 계약을 체결했습니다!`, 'FA MOVE', 'text-orange-400 bg-orange-500/15');
+            advancePhase();
+          }
+        }
+      ];
+
+      renderChoices(choices);
+    }
+
+    // 베테랑(35세+) 은퇴 여부 선택
+    function renderVeteranOffseasonEvent() {
+      document.getElementById('event-category-badge').textContent = '⏳ 베테랑의 기로';
+      document.getElementById('event-hint').textContent = `현재 나이 ${state.age}세`;
+      document.getElementById('event-title').textContent = `${state.age}세 시즌을 앞두고 은퇴 여부를 고민합니다`;
+      document.getElementById('event-desc').textContent = '노쇠화로 인해 매 시즌 신체 능력이 조금씩 하락하고 있습니다. 라스트 댄스를 이어갈까요, 명예롭게 은퇴할까요?';
+
+      renderChoices([
+        {
+          title: '🔥 아직 코트에 미련이 남았다! 1년 더 현역으로 뛴다',
+          sub: '체력 +25 회복 후 시즌 계속 진행',
+          action: () => {
+            state.stamina = clamp(state.stamina + 25, 10, 100);
+            addLog(`${state.age}세의 나이에도 현역 연장을 선언하며 라스트 댄스에 나섭니다.`, 'VETERAN', 'text-amber-400 bg-amber-500/15');
+            renderOffseasonChoices();
+          }
+        },
+        {
+          title: '🎙️ 기자회견을 열고 명예로운 현역 은퇴를 선언한다',
+          sub: '명예의 전당 헌액 및 커리어 결산 보기',
+          action: () => {
+            retirePlayer();
+          }
+        }
+      ]);
+    }
+
+    // ==========================================
+    // 8. 턴 진행 및 연도 전환
+    // ==========================================
+    function applyTraining(statDeltas, staminaDelta, trustDelta, logMsg) {
+      for (const [k, v] of Object.entries(statDeltas)) {
+        state.stats[k] = clamp(state.stats[k] + v, 40, 99);
+      }
+      state.stamina = clamp(state.stamina + staminaDelta, 5, 100);
+      state.trust = clamp(state.trust + trustDelta, 10, 100);
+      addLog(logMsg, 'TRAINING', 'text-orange-400 bg-orange-500/15');
+    }
+
+    function advancePhase() {
+      state.phaseIdx += 1;
+      if (state.phaseIdx >= PHASES.length) {
+        finishSeasonAndAdvanceYear();
+        return;
+      }
+      saveGame(false);
+      renderAll();
+    }
+
+    function finishSeasonAndAdvanceYear() {
+      const ovr = calculateOVR(state.stats, state.posId);
+      const cs = state.currentSeasonStats;
+
+      // 시즌 기록 아카이빙
+      state.careerHistory.unshift({
+        season: state.season,
+        age: state.age,
+        team: state.team,
+        ovr,
+        ppg: cs.pts.toFixed(1),
+        rpg: cs.reb.toFixed(1),
+        apg: cs.ast.toFixed(1),
+        highlight: state.lastSeasonHighlight || (state.isPro ? '정규시즌 완주' : '고교 리그')
+      });
+
+      // 연봉 지급
+      if (state.isPro && state.contractYears > 0) {
+        state.contractYears -= 1;
+        state.money += state.salary;
+      }
+
+      // 31세 이상 에이징 커브 (점진적 운동능력 하락)
+      if (state.age >= 31) {
+        const drop = state.age >= 35 ? 2 : 1;
+        state.stats.athleticism = clamp(state.stats.athleticism - drop, 45, 99);
+        state.stats.finishing = clamp(state.stats.finishing - 1, 45, 99);
+      }
+
+      // 40세 강제 은퇴
+      if (state.age >= 40) {
+        retirePlayer();
+        return;
+      }
+
+      // 다음 시즌 초기화
+      state.age += 1;
+      state.season += 1;
+      state.phaseIdx = 0;
+      state.stamina = clamp(state.stamina + 25, 40, 100);
+      state.currentSeasonStats = { games: 0, pts: 0, reb: 0, ast: 0, allStar: false };
+      state.lastSeasonHighlight = '';
+
+      saveGame(false);
+      renderAll();
+    }
+
+    function retirePlayer() {
+      state.retired = true;
+      saveGame(false);
+      showEndingScreen();
+    }
+
+    function getPrimaryStatKey() {
+      const map = { PG: 'playmaking', SG: 'shooting', SF: 'finishing', PF: 'defense', C: 'defense' };
+      return map[state.posId] || 'shooting';
+    }
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    // ==========================================
+    // 9. UI 렌더링
+    // ==========================================
+    function renderChoices(choices) {
+      const container = document.getElementById('choices-container');
+      container.innerHTML = '';
+      choices.forEach(choice => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'choice-btn w-full text-left p-3.5 sm:p-4 rounded-xl bg-gray-900/90 border border-gray-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2';
+        btn.innerHTML = `
+          <span class="text-sm font-bold text-white">${choice.title}</span>
+          <span class="text-xs font-semibold text-orange-400/90 bg-orange-500/10 px-2.5 py-1 rounded-lg border border-orange-500/20 shrink-0">${choice.sub}</span>
+        `;
+        btn.onclick = choice.action;
+        container.appendChild(btn);
+      });
+    }
+
+    function renderAll() {
+      if (!state) return;
+      const ovr = calculateOVR(state.stats, state.posId);
+      const arch = ARCHETYPES.find(a => a.id === state.archId);
+      const phase = PHASES[state.phaseIdx];
+
+      // 프로필 헤더
+      document.getElementById('ui-pos-badge').textContent = state.posId;
+      document.getElementById('ui-age-badge').textContent = `${state.age}세 · ${state.isPro ? `드래프트 ${state.draftPick}순위` : '유망주'}`;
+      document.getElementById('ui-player-name').textContent = state.name;
+      document.getElementById('ui-team-name').textContent = state.team;
+      document.getElementById('ui-archetype-tag').textContent = arch ? arch.name : '';
+      document.getElementById('ui-ovr').textContent = ovr;
+
+      // 바 게이지
+      document.getElementById('ui-stamina-text').textContent = `${state.stamina}%`;
+      document.getElementById('ui-stamina-bar').style.width = `${state.stamina}%`;
+      document.getElementById('ui-stamina-bar').className = `h-full rounded-full transition-all duration-300 ${
+        state.stamina >= 60 ? 'bg-emerald-500' : state.stamina >= 30 ? 'bg-amber-500' : 'bg-red-500'
+      }`;
+
+      const roleLabel = state.trust >= 80 ? '프랜차이즈 에이스' : state.trust >= 55 ? '주전 스타터' : state.trust >= 35 ? '식스맨' : '벤치 워머';
+      document.getElementById('ui-trust-text').textContent = `${state.trust}% (${roleLabel})`;
+      document.getElementById('ui-trust-bar').style.width = `${state.trust}%`;
+
+      document.getElementById('ui-fame').textContent = state.fame.toLocaleString();
+      document.getElementById('ui-money').textContent = formatMoney(state.money);
+      document.getElementById('ui-salary-tag').textContent = state.isPro
+        ? `연봉: ${formatMoney(state.salary)} (${state.contractYears}년 남음)`
+        : '연봉: 아마추어 무급';
+
+      // 시즌 배너
+      document.getElementById('ui-season-year').textContent = `SEASON ${state.season}`;
+      document.getElementById('ui-league-badge').textContent = state.league;
+      document.getElementById('ui-phase-title').textContent = phase.name;
+
+      const cs = state.currentSeasonStats;
+      document.getElementById('ui-cur-ppg').textContent = cs.pts.toFixed(1);
+      document.getElementById('ui-cur-rpg').textContent = cs.reb.toFixed(1);
+      document.getElementById('ui-cur-apg').textContent = cs.ast.toFixed(1);
+
+      // 6대 스탯 리스트
+      const statsList = document.getElementById('stats-list');
+      statsList.innerHTML = Object.entries(STAT_LABELS).map(([key, meta]) => {
+        const val = state.stats[key];
+        return `
+          <div class="bg-gray-900/80 rounded-xl p-2.5 border border-gray-800/90">
+            <div class="flex justify-between items-center text-xs mb-1">
+              <span class="text-gray-400 font-semibold">${meta.label}</span>
+              <span class="font-black tabular-nums ${meta.color}">${val}</span>
+            </div>
+            <div class="w-full h-1.5 bg-gray-800 rounded-full overflow-hidden">
+              <div class="h-full ${meta.bar} rounded-full" style="width: ${val}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 레이더 차트 업데이트
+      drawRadarChart();
+
+      // 현재 페이즈 이벤트 생성
+      generatePhaseTurn();
+
+      // 로그 & 기록 테이블 렌더링
+      renderLogsAndCareer();
+    }
+
+    function renderLogsAndCareer() {
+      // 피드 로그
+      const logContainer = document.getElementById('tab-content-log');
+      logContainer.innerHTML = state.logs.map(item => `
+        <div class="p-3 rounded-xl bg-gray-900/70 border border-gray-800/80 flex items-start gap-2.5">
+          <span class="px-2 py-0.5 rounded text-[10px] font-black shrink-0 mt-0.5 ${item.badgeColor}">${item.badge}</span>
+          <div class="flex-1 min-w-0">
+            <p class="text-xs sm:text-sm text-gray-200 leading-snug">${item.text}</p>
+            <span class="text-[10px] text-gray-500 font-semibold tabular-nums">Season ${item.season} · ${item.age}세</span>
+          </div>
+        </div>
+      `).join('');
+
+      // 트로피 진열장
+      const t = state.trophies;
+      const trophyItems = [
+        { icon: '💍', name: 'NBA 파이널 우승', count: t.rings },
+        { icon: '🏆', name: '파이널 MVP', count: t.fmvp },
+        { icon: '👑', name: '정규시즌 MVP', count: t.mvp },
+        { icon: '⭐', name: '올스타 선정', count: t.allStar },
+        { icon: '🌟', name: '올해의 신인왕', count: t.roty },
+        { icon: '🛡️', name: '올해의 수비수', count: t.dpoy }
+      ];
+
+      document.getElementById('trophy-grid').innerHTML = trophyItems.map(tr => `
+        <div class="p-3 rounded-xl border ${tr.count > 0 ? 'bg-amber-500/10 border-amber-500/40' : 'bg-gray-900/60 border-gray-800 opacity-55'} flex items-center gap-2.5">
+          <span class="text-xl">${tr.icon}</span>
+          <div>
+            <div class="text-[11px] text-gray-300 font-bold">${tr.name}</div>
+            <div class="text-sm font-black tabular-nums ${tr.count > 0 ? 'text-amber-400' : 'text-gray-500'}">${tr.count}회</div>
+          </div>
+        </div>
+      `).join('');
+
+      // 커리어 히스토리 테이블
+      const tbody = document.getElementById('career-table-body');
+      if (state.careerHistory.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-gray-500">아직 완료된 시즌 기록이 없습니다.</td></tr>`;
+      } else {
+        tbody.innerHTML = state.careerHistory.map(row => `
+          <tr class="hover:bg-gray-900/50">
+            <td class="py-2.5 px-3 font-bold text-orange-400">S${row.season} (${row.age}세)</td>
+            <td class="py-2.5 px-3 font-semibold">${row.team}</td>
+            <td class="py-2.5 px-3 font-black">${row.ovr}</td>
+            <td class="py-2.5 px-3 font-bold text-white">${row.ppg}</td>
+            <td class="py-2.5 px-3">${row.rpg}</td>
+            <td class="py-2.5 px-3">${row.apg}</td>
+            <td class="py-2.5 px-3 text-amber-300 font-semibold">${row.highlight}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    function switchTab(tab) {
+      const isLog = tab === 'log';
+      document.getElementById('tab-content-log').classList.toggle('hidden', !isLog);
+      document.getElementById('tab-content-stats').classList.toggle('hidden', isLog);
+
+      document.getElementById('tab-btn-log').className = isLog
+        ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-orange-500 text-white transition'
+        : 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-gray-800 text-gray-400 hover:text-white transition';
+
+      document.getElementById('tab-btn-stats').className = !isLog
+        ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-orange-500 text-white transition'
+        : 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-gray-800 text-gray-400 hover:text-white transition';
+    }
+
+    // 엔딩 화면 출력
+    function showEndingScreen() {
+      document.getElementById('game-screen').classList.add('hidden');
+      document.getElementById('ending-screen').classList.remove('hidden');
+
+      const t = state.trophies;
+      const legacyScore = (t.rings * 25) + (t.fmvp * 35) + (t.mvp * 30) + (t.allStar * 8) + (t.roty * 10) + (t.dpoy * 12) + Math.round(state.fame / 200);
+
+      let tierText = '저니맨 베테랑 (JOURNEYMAN)';
+      if (legacyScore >= 180) tierText = '역대 최고 GOAT (THE UNDISPUTED GOAT)';
+      else if (legacyScore >= 110) tierText = '명예의 전당 영구결번 (HALL OF FAME)';
+      else if (legacyScore >= 55) tierText = '프랜차이즈 올스타 (FRANCHISE STAR)';
+      else if (legacyScore >= 20) tierText = '견고한 주전 로테이션 (SOLID STARTER)';
+
+      document.getElementById('end-title').textContent = `${state.name}, 영광의 커리어를 마감하다`;
+      document.getElementById('end-subtitle').textContent = `총 ${state.careerHistory.length}시즌 활약 · 통산 수입 ${formatMoney(state.money)} · 팬 인기도 ${state.fame.toLocaleString()}`;
+      document.getElementById('end-tier').textContent = tierText;
+
+      // 통산 평균 계산
+      const hist = state.careerHistory;
+      const count = Math.max(1, hist.length);
+      const avgPpg = (hist.reduce((acc, r) => acc + parseFloat(r.ppg), 0) / count).toFixed(1);
+      const avgRpg = (hist.reduce((acc, r) => acc + parseFloat(r.rpg), 0) / count).toFixed(1);
+      const avgApg = (hist.reduce((acc, r) => acc + parseFloat(r.apg), 0) / count).toFixed(1);
+
+      document.getElementById('end-career-averages').innerHTML = `
+        <div class="bg-gray-900/90 p-3 rounded-xl border border-gray-800">
+          <div class="text-[11px] text-gray-400">통산 PPG</div>
+          <div class="text-lg font-black text-orange-400 tabular-nums">${avgPpg}</div>
+        </div>
+        <div class="bg-gray-900/90 p-3 rounded-xl border border-gray-800">
+          <div class="text-[11px] text-gray-400">통산 RPG</div>
+          <div class="text-lg font-black text-white tabular-nums">${avgRpg}</div>
+        </div>
+        <div class="bg-gray-900/90 p-3 rounded-xl border border-gray-800">
+          <div class="text-[11px] text-gray-400">통산 APG</div>
+          <div class="text-lg font-black text-white tabular-nums">${avgApg}</div>
+        </div>
+        <div class="bg-gray-900/90 p-3 rounded-xl border border-gray-800">
+          <div class="text-[11px] text-gray-400">우승 반지</div>
+          <div class="text-lg font-black text-amber-400 tabular-nums">${t.rings}회</div>
+        </div>
+        <div class="bg-gray-900/90 p-3 rounded-xl border border-gray-800">
+          <div class="text-[11px] text-gray-400">파이널 MVP</div>
+          <div class="text-lg font-black text-amber-400 tabular-nums">${t.fmvp}회</div>
+        </div>
+        <div class="bg-gray-900/90 p-3 rounded-xl border border-gray-800">
+          <div class="text-[11px] text-gray-400">올스타</div>
+          <div class="text-lg font-black text-sky-400 tabular-nums">${t.allStar}회</div>
+        </div>
+      `;
+
+      document.getElementById('end-trophies').innerHTML = `
+        <div class="text-xs font-bold text-gray-400 mb-1.5">커리어 주요 업적 요약</div>
+        <p class="text-sm text-gray-200 leading-relaxed">
+          ${state.name}(${state.posId}) 선수는 고교 벤치 멤버로 출발해 NBA 무대에 입성한 뒤,
+          통산 <strong>우승 ${t.rings}회</strong>, <strong>파이널 MVP ${t.fmvp}회</strong>, <strong>정규시즌 MVP ${t.mvp}회</strong>,
+          <strong>올스타 ${t.allStar}회</strong> 선정이라는 발자취를 남기며 코트를 떠났습니다.
+        </p>
+      `;
+    }
+
+    // 초기화 실행
+    window.addEventListener('resize', () => {
+      if (state && !state.retired) drawRadarChart();
+    });
+
+    window.onload = function () {
+      initSetupUI();
+    };
+  </script>
+</body>
+</html>
